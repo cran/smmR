@@ -6,6 +6,11 @@
 
 using namespace Rcpp;
 
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // setSeed
 void setSeed(unsigned int seed);
 RcppExport SEXP _smmR_setSeed(SEXP seedSEXP) {
@@ -28,14 +33,14 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// getProcesses
-List getProcesses(List sequences);
-RcppExport SEXP _smmR_getProcesses(SEXP sequencesSEXP) {
+// C_getProcesses
+List C_getProcesses(List sequences);
+RcppExport SEXP _smmR_C_getProcesses(SEXP sequencesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< List >::type sequences(sequencesSEXP);
-    rcpp_result_gen = Rcpp::wrap(getProcesses(sequences));
+    rcpp_result_gen = Rcpp::wrap(C_getProcesses(sequences));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -126,27 +131,27 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// convolution
-arma::vec convolution(arma::vec& f, arma::vec& g);
-RcppExport SEXP _smmR_convolution(SEXP fSEXP, SEXP gSEXP) {
+// C_convolution
+arma::vec C_convolution(arma::vec& f, arma::vec& g);
+RcppExport SEXP _smmR_C_convolution(SEXP fSEXP, SEXP gSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< arma::vec& >::type f(fSEXP);
     Rcpp::traits::input_parameter< arma::vec& >::type g(gSEXP);
-    rcpp_result_gen = Rcpp::wrap(convolution(f, g));
+    rcpp_result_gen = Rcpp::wrap(C_convolution(f, g));
     return rcpp_result_gen;
 END_RCPP
 }
-// matrixConvolution
-arma::cube matrixConvolution(arma::cube& A, arma::cube& B);
-RcppExport SEXP _smmR_matrixConvolution(SEXP ASEXP, SEXP BSEXP) {
+// C_matrixConvolution
+arma::cube C_matrixConvolution(arma::cube& a, arma::cube& b);
+RcppExport SEXP _smmR_C_matrixConvolution(SEXP aSEXP, SEXP bSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< arma::cube& >::type A(ASEXP);
-    Rcpp::traits::input_parameter< arma::cube& >::type B(BSEXP);
-    rcpp_result_gen = Rcpp::wrap(matrixConvolution(A, B));
+    Rcpp::traits::input_parameter< arma::cube& >::type a(aSEXP);
+    Rcpp::traits::input_parameter< arma::cube& >::type b(bSEXP);
+    rcpp_result_gen = Rcpp::wrap(C_matrixConvolution(a, b));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -238,15 +243,15 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_smmR_setSeed", (DL_FUNC) &_smmR_setSeed, 1},
     {"_smmR_getChain", (DL_FUNC) &_smmR_getChain, 2},
-    {"_smmR_getProcesses", (DL_FUNC) &_smmR_getProcesses, 1},
+    {"_smmR_C_getProcesses", (DL_FUNC) &_smmR_C_getProcesses, 1},
     {"_smmR_getCountingProcesses", (DL_FUNC) &_smmR_getCountingProcesses, 4},
     {"_smmR_getCountingNiuj", (DL_FUNC) &_smmR_getCountingNiuj, 4},
     {"_smmR_computeKernelNonParamEndcensoring", (DL_FUNC) &_smmR_computeKernelNonParamEndcensoring, 1},
     {"_smmR_C_rdweibull", (DL_FUNC) &_smmR_C_rdweibull, 2},
     {"_smmR_simulateParam", (DL_FUNC) &_smmR_simulateParam, 9},
     {"_smmR_simulateNonParam", (DL_FUNC) &_smmR_simulateNonParam, 7},
-    {"_smmR_convolution", (DL_FUNC) &_smmR_convolution, 2},
-    {"_smmR_matrixConvolution", (DL_FUNC) &_smmR_matrixConvolution, 2},
+    {"_smmR_C_convolution", (DL_FUNC) &_smmR_C_convolution, 2},
+    {"_smmR_C_matrixConvolution", (DL_FUNC) &_smmR_C_matrixConvolution, 2},
     {"_smmR_varP", (DL_FUNC) &_smmR_varP, 5},
     {"_smmR_varR", (DL_FUNC) &_smmR_varR, 7},
     {"_smmR_varA", (DL_FUNC) &_smmR_varA, 8},
