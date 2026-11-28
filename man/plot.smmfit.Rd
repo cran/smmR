@@ -31,6 +31,15 @@ Displays the densities for the conditional sojourn time
 distributions depending on the current state \code{i} and on the next state
 \code{j}.
 }
+\details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+(initial distribution \code{init}, transition matrix \eqn{p} = \code{ptrans}),
+\eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+\eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+}
 \examples{
 states <- c("a", "c", "g", "t")
 s <- length(states)

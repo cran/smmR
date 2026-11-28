@@ -23,17 +23,23 @@ computation of the mean sojourn times vector \eqn{m} (cf.
 }
 \value{
 A matrix with \eqn{k + 1} rows, and with columns giving values of
-the availability, variances, lower and upper asymptotic confidence limits
+the availability, asymptotic variances (\code{sigma2}), lower (\code{lwr}) and upper (\code{upr}) asymptotic confidence limits
 (if \code{x} is an object of class \code{smmfit}).
 }
 \description{
 The pointwise (or instantaneous) availability of a system
-\eqn{S_{ystem}} at time \eqn{k \in N} is the probability that the system
+\eqn{\mathcal{S}}{S} at time \eqn{k \in \mathbb{N}} is the probability that the system
 is operational at time \eqn{k} (independently of the fact that the system
 has failed or not in \eqn{[0, k)}).
 }
 \details{
-Consider a system (or a component) \eqn{S_{ystem}} whose possible
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{E = U \cup D}{E = U u D} the partition into up and down states, \eqn{s =
+  \textrm{card}(E)}{s = card(E)}, \eqn{s_1 = \textrm{card}(U)}{s_1 = card(U)}
+and \eqn{T_D} the first passage time to \eqn{D}.
+
+Consider a system (or a component) \eqn{\mathcal{S}}{S} whose possible
 states during its evolution in time are \eqn{E = \{1,\dots,s\}}.
 Denote by \eqn{U = \{1,\dots,s_1\}} the subset of operational states of
 the system (the up states) and by \eqn{D = \{s_1 + 1,\dots,s\}} the
@@ -45,30 +51,53 @@ system, whereas the states of \eqn{D} can be seen as failures of the
 systems with different modes.
 
 We are interested in investigating the availability of a discrete-time
-semi-Markov system \eqn{S_{ystem}}. Consequently, we suppose that the
+semi-Markov system \eqn{\mathcal{S}}{S}. Consequently, we suppose that the
 evolution in time of the system is governed by an E-state space
-semi-Markov chain \eqn{(Z_k)_{k \in N}}. The state of the system is given
-at each instant \eqn{k \in N} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}},
-for a certain \eqn{i \in U}, means that the system \eqn{S_{ystem}} is in
+semi-Markov chain \eqn{(Z_k)_{k \in \mathbb{N}}}. The state of the system is given
+at each instant \eqn{k \in \mathbb{N}} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}},
+for a certain \eqn{i \in U}, means that the system \eqn{\mathcal{S}}{S} is in
 operating mode \eqn{i} at time \eqn{k}, whereas \eqn{\{Z_k = j\}}, for a
 certain \eqn{j \in D}, means that the system is not operational at time
 \eqn{k} due to the mode of failure \eqn{j} or that the system is under the
 repairing mode \eqn{j}.
 
-The pointwise (or instantaneous) availability of a system \eqn{S_{ystem}}
-at time \eqn{k \in N} is the probability that the system is operational
+The pointwise (or instantaneous) availability of a system \eqn{\mathcal{S}}{S}
+at time \eqn{k \in \mathbb{N}} is the probability that the system is operational
 at time \eqn{k} (independently of the fact that the system has failed or
 not in \eqn{[0, k)}).
 
 Thus, the pointwise availability of a semi-Markov system at time
-\eqn{k \in N} is
+\eqn{k \in \mathbb{N}} is
 
 \deqn{A(k) = P(Z_k \in U) = \sum_{i \in E} \alpha_i A_i(k),}
 
 where we have denoted by \eqn{A_i(k)} the conditional availability of the
-system at time \eqn{k \in N}, given that it starts in state \eqn{i \in E},
+system at time \eqn{k \in \mathbb{N}}, given that it starts in state \eqn{i \in E},
 
 \deqn{A_i(k) = P(Z_k \in U | Z_0 = i).}
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+# Up states "a" and "b", down state "c"
+availability(x, k = 10, upstates = c("a", "b"))
+
+# Estimation on a simulated sequence
+seqs <- simulate(x, nsim = 5000, seed = 1)
+est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fi",
+              distr = c("geom", "pois", "dweibull"))
+
+# Estimated availability with asymptotic confidence intervals
+head(availability(est, k = 10, upstates = c("a", "b")))
+
 }
 \references{
 V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov

@@ -19,18 +19,24 @@ computation of the mean sojourn times vector \eqn{m} (cf.
 \link{meanSojournTimes} function) for the asymptotic variance.}
 }
 \value{
-A matrix with \eqn{\textrm{card}(U) = s_{1}} rows, and with columns
+A matrix with \eqn{s_1 = \textrm{card}(U)}{s_1 = card(U)} rows, and with columns
 giving values of the mean time to repair for each state \eqn{i \in U},
-variances, lower and upper asymptotic confidence limits (if \code{x} is an
+asymptotic variances (\code{sigma2}), lower (\code{lwr}) and upper (\code{upr}) asymptotic confidence limits (if \code{x} is an
 object of class \code{smmfit}).
 }
 \description{
-Consider a system \eqn{S_{ystem}} that has just failed at time
+Consider a system \eqn{\mathcal{S}}{S} that has just failed at time
 \eqn{k = 0}. The mean time to repair (MTTR) is defined as the mean of the
 repair duration.
 }
 \details{
-Consider a system (or a component) \eqn{S_{ystem}} whose possible
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{E = U \cup D}{E = U u D} the partition into up and down states, \eqn{s =
+  \textrm{card}(E)}{s = card(E)}, \eqn{s_1 = \textrm{card}(U)}{s_1 = card(U)}
+and \eqn{T_D} the first passage time to \eqn{D}.
+
+Consider a system (or a component) \eqn{\mathcal{S}}{S} whose possible
 states during its evolution in time are \eqn{E = \{1,\dots,s\}}.
 Denote by \eqn{U = \{1,\dots,s_1\}} the subset of operational states of
 the system (the up states) and by \eqn{D = \{s_1 + 1,\dots,s\}} the
@@ -42,12 +48,12 @@ system, whereas the states of \eqn{D} can be seen as failures of the
 systems with different modes.
 
 We are interested in investigating the mean time to repair of a
-discrete-time semi-Markov system \eqn{S_{ystem}}. Consequently, we suppose
+discrete-time semi-Markov system \eqn{\mathcal{S}}{S}. Consequently, we suppose
 that the evolution in time of the system is governed by an E-state space
-semi-Markov chain \eqn{(Z_k)_{k \in N}}. The system has just failed at
+semi-Markov chain \eqn{(Z_k)_{k \in \mathbb{N}}}. The system has just failed at
 instant 0 and the state of the system is given at each instant
-\eqn{k \in N} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}, for a certain
-\eqn{i \in U}, means that the system \eqn{S_{ystem}} is in operating mode
+\eqn{k \in \mathbb{N}} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}, for a certain
+\eqn{i \in U}, means that the system \eqn{\mathcal{S}}{S} is in operating mode
 \eqn{i} at time \eqn{k}, whereas \eqn{\{Z_k = j\}}, for a certain
 \eqn{j \in D}, means that the system is not operational at time \eqn{k}
 due to the mode of failure \eqn{j} or that the system is under the
@@ -56,12 +62,27 @@ repairing mode \eqn{j}.
 Let \eqn{T_U} denote the first passage time in subset \eqn{U}, called the
 duration of repair or repair time, i.e.,
 
-\deqn{T_U := \textrm{inf}\{ n \in N;\ Z_n \in U\}\ \textrm{and}\ \textrm{inf}\ \emptyset := \infty.}
+\deqn{T_U := \textrm{inf}\{ n \in \mathbb{N};\ Z_n \in U\}\ \textrm{and}\ \textrm{inf}\ \emptyset := \infty.}
 
 The mean time to repair (MTTR) is defined as the mean of the repair
 duration, i.e., the expectation of the hitting time to up set \eqn{U},
 
 \deqn{MTTR = E[T_{U}]}
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+# Up states "a" and "b", down state "c"
+mttr(x, upstates = c("a", "b"))
+
 }
 \references{
 V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov

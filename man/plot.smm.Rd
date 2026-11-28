@@ -31,3 +31,27 @@ Displays the densities for the conditional sojourn time
 distributions depending on the current state \code{i} and on the next state
 \code{j}.
 }
+\details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+(initial distribution \code{init}, transition matrix \eqn{p} = \code{ptrans}),
+\eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+\eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+# Sojourn time distribution in state "a" before a transition to "b"
+plot(x, i = "a", j = "b", klim = 15)
+
+}

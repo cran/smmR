@@ -151,7 +151,7 @@
     if (init.estim == "mle") {
       estimate$init <- counting$Nstarti / sum(counting$Nstarti)
     } else if (init.estim == "limit") {
-      q <- getKernel(estimate, kmax)
+      q <- get.kernel(estimate, kmax)
       estimate$init <- .limitDistribution(q = q, ptrans = estimate$ptrans)
     } else if (init.estim == "freq") {
       estimate$init <- counting$Ni / counting$N

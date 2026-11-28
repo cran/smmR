@@ -18,7 +18,7 @@ failureRate(
 \item{x}{An object of S3 class \code{smmfit} or \code{smm}.}
 
 \item{k}{A positive integer giving the period \eqn{[0, k]} on which the
-BMP-failure rate should be computed.}
+failure rate should be computed.}
 
 \item{upstates}{Vector giving the subset of operational states \eqn{U}.}
 
@@ -29,8 +29,8 @@ the RG-failure rate is computed.}
 \item{level}{Confidence level of the asymptotic confidence interval. Helpful
 for an object \code{x} of class \code{smmfit}.}
 
-\item{epsilon}{Value of the reliability above which the latter is supposed
-to be 0 because of computation errors (see Details).}
+\item{epsilon}{Threshold below which the reliability is supposed to be 0
+because of computation errors (see Details).}
 
 \item{klim}{Optional. The time horizon used to approximate the series in the
 computation of the mean sojourn times vector \eqn{m} (cf.
@@ -38,24 +38,30 @@ computation of the mean sojourn times vector \eqn{m} (cf.
 }
 \value{
 A matrix with \eqn{k + 1} rows, and with columns giving values of
-the BMP-failure rate or RG-failure rate, variances, lower and upper
+the BMP-failure rate or RG-failure rate, asymptotic variances (\code{sigma2}), lower (\code{lwr}) and upper (\code{upr})
 asymptotic confidence limits (if \code{x} is an object of class \code{smmfit}).
 }
 \description{
 Function to compute the BMP-failure rate or the RG-failure rate.
 
-Consider a system \eqn{S_{ystem}} starting to work at time
-\eqn{k = 0}. The BMP-failure rate at time \eqn{k \in N} is the conditional
+Consider a system \eqn{\mathcal{S}}{S} starting to work at time
+\eqn{k = 0}. The BMP-failure rate at time \eqn{k \in \mathbb{N}} is the conditional
 probability that the failure of the system occurs at time \eqn{k}, given
 that the system has worked until time \eqn{k - 1}.
 
 The RG-failure rate is a discrete-time adapted failure rate, proposed by
 D. Roy and R. Gupta. Classification of discrete lives. Microelectronics
 Reliability, 32(10):1459--1473, 1992. We call it the RG-failure rate and
-denote it by \eqn{r(k),\ k \in N}.
+denote it by \eqn{r(k),\ k \in \mathbb{N}}.
 }
 \details{
-Consider a system (or a component) \eqn{S_{ystem}} whose possible
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{E = U \cup D}{E = U u D} the partition into up and down states, \eqn{s =
+  \textrm{card}(E)}{s = card(E)}, \eqn{s_1 = \textrm{card}(U)}{s_1 = card(U)}
+and \eqn{T_D} the first passage time to \eqn{D}.
+
+Consider a system (or a component) \eqn{\mathcal{S}}{S} whose possible
 states during its evolution in time are \eqn{E = \{1,\dots,s\}}.
 Denote by \eqn{U = \{1,\dots,s_1\}} the subset of operational states of
 the system (the up states) and by \eqn{D = \{s_1 + 1,\dots,s\}} the
@@ -67,25 +73,25 @@ system, whereas the states of \eqn{D} can be seen as failures of the
 systems with different modes.
 
 We are interested in investigating the failure rate of a discrete-time
-semi-Markov system \eqn{S_{ystem}}. Consequently, we suppose that the
+semi-Markov system \eqn{\mathcal{S}}{S}. Consequently, we suppose that the
 evolution in time of the system is governed by an E-state space
-semi-Markov chain \eqn{(Z_k)_{k \in N}}. The system starts to work at
+semi-Markov chain \eqn{(Z_k)_{k \in \mathbb{N}}}. The system starts to work at
 instant \eqn{0} and the state of the system is given at each instant
-\eqn{k \in N} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}, for a certain
-\eqn{i \in U}, means that the system \eqn{S_{ystem}} is in operating mode
+\eqn{k \in \mathbb{N}} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}, for a certain
+\eqn{i \in U}, means that the system \eqn{\mathcal{S}}{S} is in operating mode
 \eqn{i} at time \eqn{k}, whereas \eqn{\{Z_k = j\}}, for a certain
 \eqn{j \in D}, means that the system is not operational at time \eqn{k}
 due to the mode of failure \eqn{j} or that the system is under the
 repairing mode \eqn{j}.
 
-The BMP-failure rate at time \eqn{k \in N} is the conditional probability
+The BMP-failure rate at time \eqn{k \in \mathbb{N}} is the conditional probability
 that the failure of the system occurs at time \eqn{k}, given that the
 system has worked until time \eqn{k - 1}.
 
 Let \eqn{T_D} denote the first passage time in subset \eqn{D}, called
 the lifetime of the system, i.e.,
 
-\deqn{T_D := \textrm{inf}\{ n \in N;\ Z_n \in D\}\ \textrm{and}\ \textrm{inf}\ \emptyset := \infty.}
+\deqn{T_D := \textrm{inf}\{ n \in \mathbb{N};\ Z_n \in D\}\ \textrm{and}\ \textrm{inf}\ \emptyset := \infty.}
 
 For a discrete-time semi-Markov system, the failure rate at time
 \eqn{k \geq 1} has the expression:
@@ -100,7 +106,7 @@ The failure rate at time \eqn{k = 0} is defined by \eqn{\lambda(0) := 1 - R(0)},
 with \eqn{R} being the reliability function (see \link{reliability} function).
 
 The calculation of the reliability \eqn{R} involves the computation of
-many convolutions. It implies that the computation error, may be higher
+many convolutions. It implies that the computation error may be higher
 (in value) than the "true" reliability itself for reliability close to 0.
 In order to avoid inconsistent values of the BMP-failure rate, we use the
 following formula:
@@ -120,14 +126,46 @@ for \eqn{R(k) \neq 0}. If \eqn{R(k) = 0}, we set \eqn{r(k) := 0}.
 
 Note that the RG-failure rate is related to the BMP-failure rate by:
 
-\deqn{r(k) = - \ln (1 - \lambda(k)),\ k \in N}
+\deqn{r(k) = - \ln (1 - \lambda(k)),\ k \in \mathbb{N}}
+
+For an estimated model (class \code{smmfit}), the asymptotic variance
+\eqn{\sigma_{\lambda}^2(k)}{sigma_lambda^2(k)} of the estimator of the
+BMP-failure rate is given by Barbu and Limnios (2008, Theorem 5.4 and
+Equation (5.35), p. 119), and the asymptotic variance of the estimator of
+the RG-failure rate is obtained by the delta method (Corollary 5.1,
+p. 121):
+
+\deqn{\sigma_r^2(k) = \frac{\sigma_{\lambda}^2(k)}{(1 - \lambda(k))^2}.}{sigma_r^2(k) = sigma_lambda^2(k) / (1 - lambda(k))^2.}
+
+The confidence limits are
+\eqn{\hat{\lambda}(k) \pm z \sqrt{\sigma_{\lambda}^2(k) / M}}{lambda(k) +/- z sqrt(sigma_lambda^2(k) / M)}
+(or the same with \eqn{r} and \eqn{\sigma_r^2}{sigma_r^2}), where \eqn{M} is
+the total length of the sequences used for the estimation and \eqn{z} the
+quantile of order \eqn{(1 + level) / 2} of the standard normal
+distribution.
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+# Up states "a" and "b", down state "c"
+failureRate(x, k = 10, upstates = c("a", "b"), failure.rate = "BMP")
+failureRate(x, k = 10, upstates = c("a", "b"), failure.rate = "RG")
+
 }
 \references{
 V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov
 Models Toward Applications - Their Use in Reliability and DNA Analysis.
 New York: Lecture Notes in Statistics, vol. 191, Springer.
 
-R.E. Barlow, A.W. Marshall, and F. Prochan. (1963). Properties of probability
+R.E. Barlow, A.W. Marshall, and F. Proschan. (1963). Properties of probability
 distributions with monotone hazard rate. Ann. Math. Statist., 34, 375-389.
 
 D. Roy and R. Gupta. (1992). Classification of discrete lives.

@@ -2,22 +2,71 @@
 % Please edit documentation in R/allgenerics.R
 \name{get.f}
 \alias{get.f}
-\title{Method to get the conditional sojourn time distribution f}
+\title{Conditional sojourn time distributions}
 \usage{
 get.f(x, k)
 }
 \arguments{
-\item{x}{An object of S3 class \code{smmfit} or \code{smm}.}
+\item{x}{An object of S3 class \code{smm} (\link{smmparametric} or
+\link{smmnonparametric}) or \code{smmfit} (see \link{fitsmm}).}
 
-\item{k}{A strictly positive integer giving the time horizon (k must be
-different from 0 since we assume that there are not instantaneous
-transitions).}
+\item{k}{A strictly positive integer giving the time horizon.}
 }
 \value{
-A vector, matrix or array giving the value of \eqn{f} at each time
-between 1 and \code{k}.
+The values \eqn{f(1), \dots, f(k)}{f(1), ..., f(k)}, with
+\eqn{s = \textrm{card}(E)}{s = card(E)}, according to \code{type.sojourn}:
+\item{"fij"}{An array of dimension \eqn{(s, s, k)} whose element
+\verb{[i, j, l]} is \eqn{f_{ij}(l)}{f_ij(l)};}
+\item{"fi", "fj"}{A matrix of dimension \eqn{(s, k)} whose element
+\verb{[i, l]} is \eqn{f_i(l)} (or \eqn{f_j(l)});}
+\item{"f"}{A vector of length \eqn{k} whose element \eqn{l} is \eqn{f(l)}.}
 }
 \description{
-Computes the conditional sojourn time distribution \eqn{f(k)},
-\eqn{f_{i}(k)}, \eqn{f_{j}(k)} or \eqn{f_{ij}(k)}.
+Returns the values at times \eqn{1, \dots, k}{1, ..., k} of the
+conditional sojourn time distributions of a semi-Markov chain:
+\deqn{f_{ij}(l) = P(X_{n + 1} = l \mid J_n = i, J_{n + 1} = j), \quad l \ge 1,}{f_ij(l) = P(X_{n+1} = l | J_n = i, J_{n+1} = j), l >= 1,}
+(Barbu and Limnios, 2008, Definition 3.3, p. 46) or, depending on the
+type of the model (\code{type.sojourn}), \eqn{f_i(l)} (depending on the
+current state), \eqn{f_j(l)} (depending on the next state) or
+\eqn{f(l)} (depending on neither) (Remark 3.3, p. 47). The semi-Markov
+kernel is \eqn{q_{ij}(l) = p_{ij} f_{ij}(l)}{q_ij(l) = p_ij f_ij(l)}.
+}
+\details{
+Notation (see \link{smmR-package} for the complete description of the
+models): \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} is the embedded Markov
+chain with transition matrix \eqn{p} (\code{ptrans}), \eqn{(X_n)_{n \in
+  \mathbb{N}^*}}{(X_n), n in N*} the sojourn times and \eqn{s =
+  \textrm{card}(E)}{s = card(E)}.
+
+There are no instantaneous transitions, so that
+\eqn{f(0) = 0}: the values start at time 1. For a nonparametric model
+(\link{smmnonparametric}), the values beyond the maximal sojourn time
+\eqn{k_{max}}{kmax} of the model are 0. For a parametric model
+(\link{smmparametric}), the distributions are those of \code{distr} shifted to
+\eqn{\{1, 2, \dots\}}{{1, 2, ...}} (see \link{smmparametric}); the entries
+corresponding to \code{NA} in \code{distr} (e.g. the diagonal for \code{"fij"}) are 0.
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+f <- get.f(x, k = 10)   # matrix (3, 10): f_i(l), l = 1, ..., 10
+round(f, 3)
+rowSums(get.f(x, k = 200))   # close to 1
+
+}
+\references{
+V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov
+Models Toward Applications - Their Use in Reliability and DNA Analysis.
+New York: Lecture Notes in Statistics, vol. 191, Springer.
+}
+\seealso{
+\link{smmparametric}, \link{smmnonparametric}, \link{fitsmm}, \link{get.kernel}
 }

@@ -168,10 +168,10 @@
 ## __________________________________________________________
 .limitDistribution <- function(q = q, ptrans = ptrans) {
   
-  kmax <- dim(q)[3]
+  kmax <- dim(q)[3] - 1 # the kernel is given at times 0, 1, ..., kmax
   
   fik <- apply(q, c(1, 3), sum)
-  mi <- apply(fik, 1, function(x) sum((1:kmax) * x))
+  mi <- apply(fik, 1, function(x) sum((0:kmax) * x)) # mean sojourn times
   
   statdistr <- .stationaryDistribution(ptrans)
   
@@ -239,4 +239,55 @@
   colnames(block) <- rwnms
   
   return(t(block))
+}
+
+## __________________________________________________________
+## .getSequences: extracts the argument 'sequences' given in the '...' of the
+## methods logLik, AIC and BIC (named 'sequences = ' or first unnamed
+## argument); returns NULL if it is not given
+## __________________________________________________________
+.getSequences <- function(...) {
+  
+  args <- list(...)
+  
+  if (length(args) == 0) {
+    return(NULL)
+  }
+  
+  if (!is.null(names(args)) && "sequences" %in% names(args)) {
+    return(args[["sequences"]])
+  }
+  
+  if (is.null(names(args))) {
+    return(args[[1]])
+  }
+  
+  unnamed <- which(names(args) == "")
+  if (length(unnamed)) {
+    return(args[[unnamed[1]]])
+  }
+  
+  return(NULL)
+}
+
+## __________________________________________________________
+## .checkSequences: checks that 'sequences' is a list of vectors of states
+## belonging to the state space 'states'
+## __________________________________________________________
+.checkSequences <- function(sequences, states) {
+  
+  if (is.null(sequences)) {
+    stop("The parameter 'sequences' must be given")
+  }
+  
+  if (!(is.list(sequences) && length(sequences) > 0 &&
+        all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
+    stop("The parameter 'sequences' should be a list of vectors")
+  }
+  
+  if (!all(unique(unlist(sequences)) %in% states)) {
+    stop("Some states in the list of observed sequences 'sequences' are not in the state space given by the model 'object'")
+  }
+  
+  invisible(TRUE)
 }

@@ -1,5 +1,6 @@
 // [[Rcpp::depends(RcppArmadillo)]]
-#define RCPP_ARMADILLO_RETURN_COLVEC_AS_VECTOR
+// RCPP_ARMADILLO_RETURN_COLVEC_AS_VECTOR is defined in Makevars (for all the
+// source files, RcppExports.cpp included)
 #include <RcppArmadillo.h>
 #include <RcppArmadilloExtensions/sample.h>
 
@@ -78,7 +79,7 @@ List C_getProcesses(List sequences) {
   List Ym(nbseq);
   List Tm(nbseq);
   List Jm(nbseq);
-  List Lm(nbseq);
+  List Xm(nbseq);
   List Um(nbseq);
   
   for (int l = 0; l < nbseq; l++) {
@@ -92,7 +93,9 @@ List C_getProcesses(List sequences) {
     // Process T - Successive time points when state changes
     arma::uvec idx = arma::find(arma::diff(Y) != 0) + 1;
     arma::uvec T(idx.n_elem + 1, arma::fill::zeros);
-    T.subvec(0, idx.n_elem - 1) = idx + 1;
+    if (idx.n_elem > 0) { // at least one change of state
+      T.subvec(0, idx.n_elem - 1) = idx + 1;
+    }
     T(idx.n_elem) = Y.n_elem + 1;
     Tm[l] = T;
     
@@ -105,7 +108,7 @@ List C_getProcesses(List sequences) {
     arma::uvec L(T.n_elem, arma::fill::zeros);
     
     L = T - arma::join_cols(arma::uvec(1, arma::fill::ones), idx + 1);
-    Lm[l] = L;
+    Xm[l] = L;
     
     // Process U - Backward recurrence time
     arma::uword n = L.n_elem;
@@ -125,7 +128,7 @@ List C_getProcesses(List sequences) {
   return List::create(Named("Ym") = Ym,
                       _["Tm"] = Tm,
                       _["Jm"] = Jm,
-                      _["Lm"] = Lm,
+                      _["Xm"] = Xm,
                       _["Um"] = Um);
   
 }
@@ -137,15 +140,15 @@ List C_getProcesses(List sequences) {
 //' Give the values of the counting processes Nij, Ni, Nj...
 //' 
 //' @param Jm A list of sequences of states.
-//' @param Lm A list of sojourn time processes.
-//' @param s Cardinal of the state space S.
+//' @param Xm A list of sojourn time processes.
+//' @param s Number of states s = card(E).
 //' @param kmax Maximum length of the sojourn times.
 //' @return A list giving the counting processes.
 //' 
 //' @noRd
 //' 
 // [[Rcpp::export]]
-List getCountingProcesses(List& Jm, List& Lm, arma::uword& s, arma::uword& kmax) {
+List getCountingProcesses(List& Jm, List& Xm, arma::uword& s, arma::uword& kmax) {
   
   int nbseq = Jm.size();
   
@@ -159,11 +162,13 @@ List getCountingProcesses(List& Jm, List& Lm, arma::uword& s, arma::uword& kmax)
   for (int l = 0; l < nbseq; l++) {
     
     arma::vec J = Jm[l];
-    arma::vec L = Lm[l];
+    arma::vec L = Xm[l];
     n = J.n_elem;
     
     Nstarti(J(0)) += 1;
-    Nbijk(J(0), J(1), L(0) - 1) += 1;
+    if (n > 1) { // the first sojourn is followed by a transition
+      Nbijk(J(0), J(1), L(0) - 1) += 1;
+    }
     Neik(J(n - 1), L(n - 1) - 1) += 1;
     
     for (arma::uword i = 1; i < n; i++) {
@@ -176,8 +181,19 @@ List getCountingProcesses(List& Jm, List& Lm, arma::uword& s, arma::uword& kmax)
   
   arma::mat Nij = sum(Nijk, 2);
   
-  arma::mat Nbik = sum(Nbijk, 1);
-  arma::mat Nbjk = sum(Nbijk, 0);
+  // Margins of dimension (s, kmax), computed slice by slice (a direct
+  // conversion of a cube of dimension (1, s, kmax) into a matrix gives a
+  // matrix of dimension (1, s) instead of (s, 1) when kmax = 1)
+  arma::mat Nik(s, kmax, arma::fill::zeros);
+  arma::mat Njk(s, kmax, arma::fill::zeros);
+  arma::mat Nbik(s, kmax, arma::fill::zeros);
+  arma::mat Nbjk(s, kmax, arma::fill::zeros);
+  for (arma::uword k = 0; k < kmax; k++) {
+    Nik.col(k) = sum(Nijk.slice(k), 1);
+    Njk.col(k) = sum(Nijk.slice(k), 0).t();
+    Nbik.col(k) = sum(Nbijk.slice(k), 1);
+    Nbjk.col(k) = sum(Nbijk.slice(k), 0).t();
+  }
   arma::vec Nbk = sum(Nbjk, 0).t();
   
   arma::vec Nek = sum(Neik, 0).t();
@@ -190,8 +206,6 @@ List getCountingProcesses(List& Jm, List& Lm, arma::uword& s, arma::uword& kmax)
   
   double N = accu(Ni);
   
-  arma::mat Nik = sum(Nijk, 1);
-  arma::mat Njk = sum(Nijk, 0);
   arma::vec Nk = sum(Nik, 0).t();
   
   return List::create(Named("Nijk") = Nijk,
@@ -223,7 +237,7 @@ List getCountingProcesses(List& Jm, List& Lm, arma::uword& s, arma::uword& kmax)
 //' 
 //' @param Ym A list of sequences of states.
 //' @param Um A list of backward recurrence time processes.
-//' @param s Cardinal of the state space S.
+//' @param s Number of states s = card(E).
 //' @param kmax Maximum length of the sojourn times.
 //' @return A list giving the counting processes.
 //' 
@@ -432,15 +446,14 @@ List simulateParam(unsigned int& seed, arma::Col<arma::uword>& nsim, arma::vec& 
     // Censoring sequences
     if (censBeg && censEnd) {// Censoring at the beginning and at the end
       
+      // The simulated sequence has length t - 1 = n + l - 1: (l - 1)
+      // elements are removed, half at the beginning and half at the end, so
+      // that the censored sequence has exactly length n
       arma::uword n = nsim(m);
       arma::uword l = t - n;
-      arma::uword Nl = (arma::uword)std::floor(l / 2.0);
+      arma::uword b = (arma::uword)std::floor((l - 1) / 2.0);
       
-      if (Nl == 0) {
-        sequences[m] = sequence.subvec(Nl, (t - 1 - Nl - 1));
-      } else {
-        sequences[m] = sequence.subvec(Nl - 1, (t - 1 - Nl - 1));
-      }
+      sequences[m] = sequence.subvec(b, b + n - 1);
       
     } else if (!censBeg && censEnd) {// Censoring at the end
       
@@ -538,15 +551,14 @@ List simulateNonParam(unsigned int& seed, arma::Col<arma::uword>& nsim, arma::ve
     // Censoring sequences
     if (censBeg && censEnd) {// Censoring at the beginning and at the end
       
+      // The simulated sequence has length t - 1 = n + l - 1: (l - 1)
+      // elements are removed, half at the beginning and half at the end, so
+      // that the censored sequence has exactly length n
       arma::uword n = nsim(m);
       arma::uword l = t - n;
-      arma::uword Nl = (arma::uword)std::floor(l / 2.0);
+      arma::uword b = (arma::uword)std::floor((l - 1) / 2.0);
       
-      if (Nl == 0) {
-        sequences[m] = sequence.subvec(Nl, (t - 1 - Nl - 1));
-      } else {
-        sequences[m] = sequence.subvec(Nl - 1, (t - 1 - Nl - 1));
-      }
+      sequences[m] = sequence.subvec(b, b + n - 1);
       
     } else if (!censBeg && censEnd) {// Censoring at the end
       
@@ -610,10 +622,10 @@ arma::vec C_convolution(arma::vec& f, arma::vec& g) {
 //' Discrete-time matrix convolution product 
 //'   (See definition 3.5 p. 48)
 //' 
-//' @param a A cube of dimension \eqn{(S, S, k + 1)}.
-//' @param b A cube of dimension \eqn{(S, S, k + 1)}.
+//' @param a A cube of dimension \eqn{(s, s, k + 1)}.
+//' @param b A cube of dimension \eqn{(s, s, k + 1)}.
 //'   
-//' @return A cube of dimension \eqn{(S, S, k + 1)} giving the discrete-time 
+//' @return A cube of dimension \eqn{(s, s, k + 1)} giving the discrete-time 
 //'   matrix convolution product for each \eqn{k \in \mathbb{N}}.
 //' 
 //' @noRd
@@ -623,8 +635,8 @@ arma::cube C_matrixConvolution(arma::cube& a, arma::cube& b) {
   
   // ###########################################################
   // ###########################################################
-  // a and b must be of dimension (S, S, k + 1) where:
-  //   - S represents the cardinal of the state space E;
+  // a and b must be of dimension (s, s, k + 1) where:
+  //   - s = card(E) is the number of states;
   //   - k represents the time horizon;
   // 
   // Return: Cube c which is the matrix convolution product 
@@ -655,7 +667,7 @@ arma::cube C_matrixConvolution(arma::cube& a, arma::cube& b) {
 //'   @details The decomposition of the variance is as follows: 
 //'     \deqn{\sigma_{P}^{2}(i, j, k)) = \sum_{m = 1}^{s} \mu_{mm} \left\{ \underbrace{\sum_{r = 1}^{s} \underbrace{\left[\delta_{mj}\Psi_{ij} - \underbrace{(1 - H_{j}) * \psi_{im} * \psi_{rj}}_{\text{part11}} \right]^2}_{\text{part12}} * \ q_{mr}(k)}_{\text{part1}} - \left[ \underbrace{\delta_{mj} \psi_{ij} * H_{m}(k)}_{\text{part22}} - \underbrace{\sum_{r = 1}^{s} (1 - H_{j}) * \psi_{im} * \psi_{rj} * q_{mr}}_{\text{part21}} \right]^{2}(k) \right\}}
 //'   
-//' @return A cube of dimension \eqn{(S, S, k + 1)} giving the values of the 
+//' @return A cube of dimension \eqn{(s, s, k + 1)} giving the values of the 
 //'   variances for each transition from \eqn{i} to \eqn{j} and each time 
 //'   horizon \eqn{k \in \mathbb{N}}.
 //' 

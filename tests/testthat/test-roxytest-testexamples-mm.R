@@ -2,7 +2,7 @@
 
 # File R/mm.R: @testexamples
 
-test_that("Function mm() @ L30", {
+test_that("Function mm() @ L36", {
   
   states <- c("a", "c", "g", "t")
   s <- length(states)
@@ -19,7 +19,7 @@ test_that("Function mm() @ L30", {
 })
 
 
-test_that("Function simulate.mm() @ L308", {
+test_that("Function simulate.mm() @ L320", {
   
   states <- c("a", "c", "g", "t")
   s <- length(states)

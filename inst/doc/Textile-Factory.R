@@ -59,7 +59,7 @@ estimate <- fitsmm(sequences = seq, states = states, type.sojourn = "fij")
 ## -----------------------------------------------------------------------------
 print(x = estimate$ptrans, digits = 2)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt = "Sojourn time density function for the current state i=2 and the next state j=3, estimate compared to true value."----
 plot(x = estimate, i = "2", j = "3", type = "l", col = "blue")
 
 lines(x = 1:estimate$kmax, y = ddweibull(x = 1:estimate$kmax, q = 0.5, beta = 0.7), 
@@ -77,7 +77,7 @@ upstates <- c("1", "2") # Working states of the semi-Markov system
 trueReliab <- reliability(x = factory, k = k, upstates = upstates)
 estReliab <- reliability(x = estimate, k = k, upstates = upstates)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt = "Reliability compared to true value."--------------------------
 plot(x = 0:k, y = trueReliab[, 1], type = "l", cex = 2.5, ylim = c(0, 1), 
      col = "red", main = "Reliability", xlab = "k", ylab = "R(k)")
 
@@ -92,7 +92,7 @@ legend(x = "topright",
 trueAvail <- availability(x = factory, k = k, upstates = upstates)
 estAvail <- availability(x = estimate, k = k, upstates = upstates)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt = "Availability compared to true value."-------------------------
 plot(x = 0:k, y = trueAvail[, 1], type = "l", cex = 2.5, ylim = c(0.95, 1), 
      col = "red", main = "Availability", xlab = "k", ylab = "A(k)")
 
@@ -107,7 +107,7 @@ legend(x = "topright",
 trueBMP <- failureRate(x = factory, k = k, upstates = upstates)
 estBMP <- failureRate(x = estimate, k = k, upstates = upstates)
 
-## -----------------------------------------------------------------------------
+## ----fig.alt = "BMP-failure rate compared to true value."---------------------
 plot(x = 0:k, y =  trueBMP[, 1], type = "l", cex = 2.5, ylim = c(0, 0.025), 
      col = "red", main = "BMP-failure rate", xlab = "k", ylab = bquote(lambda(k)))
 
@@ -122,7 +122,7 @@ legend(x = "topright",
 trueRG <- failureRate(x = factory, k = k, upstates = upstates, failure.rate = "RG")
 estRG <- failureRate(x = estimate, k = k, upstates = upstates, failure.rate = "RG")
 
-## -----------------------------------------------------------------------------
+## ----fig.alt = "RG-failure rate compared to true value."----------------------
 plot(x = 0:k, y =  trueRG[, 1], type = "l", cex = 2.5, ylim = c(0, 0.03), 
      col = "red", main = "RG-failure rate", xlab = "k", ylab = "r(k)")
 

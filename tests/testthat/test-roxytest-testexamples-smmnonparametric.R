@@ -2,7 +2,7 @@
 
 # File R/smmnonparametric.R: @testexamples
 
-test_that("Function smmnonparametric() @ L105", {
+test_that("Function smmnonparametric() @ L113", {
   
   states <- c("a", "c", "g", "t")
   s <- length(states)

@@ -21,6 +21,13 @@ An object of class \link{mm}.
 \description{
 Creates a model specification of a Markov model.
 }
+\details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+\eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+distribution \code{init} and transition matrix \code{ptrans} of dimension \eqn{(s^k,
+  s)}.
+}
 \examples{
 states <- c("a", "c", "g", "t")
 s <- length(states)

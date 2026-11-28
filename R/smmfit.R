@@ -20,6 +20,25 @@ smmfit <- function(smm, M, logLik, sequences) {
 #' @return `is.smmfit` returns `TRUE` or `FALSE` depending on whether `x` is an 
 #'   object of class `smmfit` or not.
 #' 
+#' @examples
+#' states <- c("a", "b", "c")
+#' ptrans <- matrix(c(0, 0.6, 0.4,
+#'                    0.5, 0, 0.5,
+#'                    0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+#' param <- matrix(c(0.3, 2, 0.6,
+#'                   NA, NA, 0.8), nrow = 3)
+#' x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+#'                    ptrans = ptrans, type.sojourn = "fi",
+#'                    distr = c("geom", "pois", "dweibull"), param = param)
+#'
+#' # Estimation on a simulated sequence
+#' seqs <- simulate(x, nsim = 5000, seed = 1)
+#' est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fi",
+#'               distr = c("geom", "pois", "dweibull"))
+#'
+#' is.smmfit(est)
+#' is.smmfit(x)
+#'
 #' @export
 #' 
 is.smmfit <- function(x) {
@@ -50,7 +69,7 @@ is.smmfit <- function(x) {
 #' 
 AIC.smmfit <- function(object, ...) {
 
-  sequences = list(...)[1]
+  sequences <- .getSequences(...)
   logLik <- logLik(object, sequences=sequences)
   
   kpar <- .get.Kpar(object)
@@ -78,7 +97,7 @@ AIC.smmfit <- function(object, ...) {
 #' 
 BIC.smmfit <- function(object, ...) {
   
-  sequences = list(...)[1]
+  sequences <- .getSequences(...)
   logLik <- logLik(object, sequences=sequences)
   
   kpar <- .get.Kpar(object)
@@ -121,7 +140,7 @@ BIC.smmfit <- function(object, ...) {
 #' 
 #' @export
 #' 
-getKernel.smmfit <- function(x, k, var = FALSE, klim = 10000) {
+get.kernel.smmfit <- function(x, k, var = FALSE, klim = 10000) {
   NextMethod(x)
 }
 
@@ -143,17 +162,10 @@ getKernel.smmfit <- function(x, k, var = FALSE, klim = 10000) {
 logLik.smmfit <- function(object, ...) {
 
   # Computing a new value of log-likelihood based on the parameter sequences
-  sequences = list(...)[1]
+  sequences <- .getSequences(...)
   if (!is.null(sequences)) {
     
-    if (!(is.list(sequences) & all(sapply(sequences, class) %in% c("character", "numeric")))) {
-      stop("The parameter 'sequences' should be a list of vectors")
-    }
-    
-    if (!all(unique(unlist(sequences)) %in% object$states)) {
-      stop("Some states in the list of observed sequences 'sequences' 
-         are not in the state space given by the model 'object'")
-    }
+    .checkSequences(sequences = sequences, states = object$states)
     
     NextMethod(object)
     
@@ -172,6 +184,14 @@ logLik.smmfit <- function(object, ...) {
 #'   distributions depending on the current state `i` and on the next state 
 #'   `j`.
 #'   
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+#'   \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+#'   (initial distribution `init`, transition matrix \eqn{p} = `ptrans`),
+#'   \eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+#'   \eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+#'   kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+#'
 #' @param x An object of class `smmfit` (inheriting from the S3 classes 
 #'   `smm`, [smmnonparametric] or [smmparametric]).
 #' @param i An element of the state space vector `x$states` giving the current 
@@ -229,14 +249,34 @@ plot.smmfit <- function(x, i, j, klim = NULL, ...) {
 #' 
 #' @description Simulates sequences from a fitted semi-Markov model.
 #' 
-#' @details If `nsim` is a single integer then a chain of that length is 
-#'   produced. If `nsim` is a vector of integers, then `length(nsim)` 
-#'   sequences are generated with respective lengths.
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+#'   \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+#'   (initial distribution `init`, transition matrix \eqn{p} = `ptrans`),
+#'   \eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+#'   \eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+#'   kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+#'
+#'   If `nsim` is a single integer then one sequence is simulated; if `nsim`
+#'   is a vector of integers, then `length(nsim)` sequences are simulated,
+#'   `nsim` giving their respective lengths.
+#'
+#'   The length of the simulated sequences depends on the censoring of the
+#'   model (arguments `cens.beg` and `cens.end` of [smmparametric] and
+#'   [smmnonparametric], or of [fitsmm]):
+#'   * without censoring (`cens.beg = FALSE` and `cens.end = FALSE`, the
+#'     default), all the sojourn times are entirely simulated, the last one
+#'     included, so that a sequence can be longer than requested: it stops
+#'     at the end of the sojourn in progress at the requested length;
+#'   * with censoring at the beginning and/or at the end, the sequences have
+#'     exactly the requested lengths (the first and/or the last sojourn times
+#'     are cut).
 #' 
 #' @param object An object of class `smmfit` (inheriting from the S3 classes 
 #'   `smm`, [smmnonparametric] or [smmparametric]).
 #' @param nsim An integer or vector of integers (for multiple sequences) 
-#'   specifying the length of the sequence(s).
+#'   specifying the length of the sequence(s) (see Details: without
+#'   censoring, the sequences can be longer).
 #' @param seed `seed` for the random number generator.
 #' @param ... further arguments passed to or from other methods.
 #' @return A list of vectors representing the sequences.
@@ -248,6 +288,25 @@ plot.smmfit <- function(x, i, j, klim = NULL, ...) {
 #' Models Toward Applications - Their Use in Reliability and DNA Analysis. 
 #' New York: Lecture Notes in Statistics, vol. 191, Springer.
 #' 
+#' @examples
+#' states <- c("a", "b", "c")
+#' ptrans <- matrix(c(0, 0.6, 0.4,
+#'                    0.5, 0, 0.5,
+#'                    0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+#' param <- matrix(c(0.3, 2, 0.6,
+#'                   NA, NA, 0.8), nrow = 3)
+#' x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+#'                    ptrans = ptrans, type.sojourn = "fi",
+#'                    distr = c("geom", "pois", "dweibull"), param = param)
+#'
+#' # Estimation on a simulated sequence
+#' seqs <- simulate(x, nsim = 5000, seed = 1)
+#' est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fi",
+#'               distr = c("geom", "pois", "dweibull"))
+#'
+#' # Sequence simulated from the estimated model
+#' head(simulate(est, nsim = 100, seed = 2)[[1]], 20)
+#'
 #' @export
 #' 
 simulate.smmfit <- function(object, nsim = 1, seed = NULL, ...) {
@@ -261,7 +320,7 @@ reliability.smmfit <- function(x, k, upstates = x$states, level = 0.95, klim = 1
   out <- NextMethod()
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("reliability", "sigma2", "lwr", "upper")
+  colnames(out) <- c("reliability", "sigma2", "lwr", "upr")
   
   return(out)
 }
@@ -273,7 +332,7 @@ maintainability.smmfit <- function(x, k, upstates = x$states, level = 0.95, klim
   out <- NextMethod()
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("maintainability", "sigma2", "lwr", "upper")
+  colnames(out) <- c("maintainability", "sigma2", "lwr", "upr")
   
   return(out)
 }
@@ -285,7 +344,7 @@ availability.smmfit <- function(x, k, upstates = x$states, level = 0.95, klim = 
   out <- NextMethod()
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("availability", "sigma2", "lwr", "upper")
+  colnames(out) <- c("availability", "sigma2", "lwr", "upr")
   
   return(out)
 }
@@ -296,7 +355,7 @@ availability.smmfit <- function(x, k, upstates = x$states, level = 0.95, klim = 
   out <- .failureRateBMP.smm(x = x, k = k, upstates = upstates, level = level, epsilon = epsilon, klim = klim)
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("BMP", "sigma2", "lwr", "upper")
+  colnames(out) <- c("BMP", "sigma2", "lwr", "upr")
   
   return(out)
 }
@@ -307,7 +366,7 @@ availability.smmfit <- function(x, k, upstates = x$states, level = 0.95, klim = 
   out <- .failureRateRG.smm(x = x, k = k, upstates = upstates, level = level, epsilon = epsilon, klim = klim)
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("RG", "sigma2", "lwr", "upper")
+  colnames(out) <- c("RG", "sigma2", "lwr", "upr")
   
   return(out)
 }
@@ -340,7 +399,7 @@ mttf.smmfit <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   out <- NextMethod()
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("mttf", "sigma2", "lwr", "upper")
+  colnames(out) <- c("mttf", "sigma2", "lwr", "upr")
   
   return(out)
 }
@@ -352,7 +411,7 @@ mttr.smmfit <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   out <- NextMethod()
   
   out <- cbind(out, out[, 1] + (sqrt(out[, 2] / x$M) * qnorm(p = 1 - (1 - level) / 2)) %o% c(-1, 1))
-  colnames(out) <- c("mttr", "sigma2", "lwr", "upper")
+  colnames(out) <- c("mttr", "sigma2", "lwr", "upr")
   
   return(out)
 }

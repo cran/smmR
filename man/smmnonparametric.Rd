@@ -44,6 +44,14 @@ Returns an object of class \code{smm}, \link{smmnonparametric}.
 Creates a non-parametric model specification for a semi-Markov model.
 }
 \details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+(initial distribution \code{init}, transition matrix \eqn{p} = \code{ptrans}),
+\eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+\eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+
 This function creates a semi-Markov model object in the
 non-parametric case, taking into account the type of sojourn time and the
 censoring described in references. The non-parametric specification concerns
@@ -59,7 +67,7 @@ We define :
 \item the semi-Markov kernel \eqn{q_{ij}(k) = P( J_{m+1} = j, T_{m+1} - T_{m} = k | J_{m} = i )};
 \item the transition matrix \eqn{(p_{trans}(i,j))_{i,j} \in states} of the embedded Markov chain \eqn{J = (J_m)_m}, \eqn{p_{trans}(i,j) = P( J_{m+1} = j | J_m = i )};
 \item the initial distribution \eqn{\mu_i = P(J_1 = i) = P(Z_1 = i)}, \eqn{i \in 1, 2, \dots, s};
-\item the conditional sojourn time distributions \eqn{(f_{ij}(k))_{i,j} \in states,\ k \in N ,\ f_{ij}(k) = P(T_{m+1} - T_m = k | J_m = i, J_{m+1} = j )},
+\item the conditional sojourn time distributions \eqn{(f_{ij}(k))_{i,j} \in states,\ k \in \mathbb{N} ,\ f_{ij}(k) = P(T_{m+1} - T_m = k | J_m = i, J_{m+1} = j )},
 f is specified by the argument \code{distr} in the non-parametric case.
 }
 

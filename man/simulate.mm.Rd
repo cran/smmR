@@ -25,6 +25,12 @@ A list of vectors representing the sequences.
 Simulates k-th order Markov chains.
 }
 \details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+\eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+distribution \code{init} and transition matrix \code{ptrans} of dimension \eqn{(s^k,
+  s)}.
+
 If \code{nsim} is a single integer then a chain of that length is
 produced. If \code{nsim} is a vector of integers, then \code{length(nsim)}
 sequences are generated with respective lengths.

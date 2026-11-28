@@ -44,15 +44,15 @@ C_getProcesses <- function(sequences) {
 #' Give the values of the counting processes Nij, Ni, Nj...
 #' 
 #' @param Jm A list of sequences of states.
-#' @param Lm A list of sojourn time processes.
-#' @param s Cardinal of the state space S.
+#' @param Xm A list of sojourn time processes.
+#' @param s Number of states s = card(E).
 #' @param kmax Maximum length of the sojourn times.
 #' @return A list giving the counting processes.
 #' 
 #' @noRd
 #' 
-getCountingProcesses <- function(Jm, Lm, s, kmax) {
-    .Call(`_smmR_getCountingProcesses`, Jm, Lm, s, kmax)
+getCountingProcesses <- function(Jm, Xm, s, kmax) {
+    .Call(`_smmR_getCountingProcesses`, Jm, Xm, s, kmax)
 }
 
 #' Give the values of the counting processes (cf. article 
@@ -60,7 +60,7 @@ getCountingProcesses <- function(Jm, Lm, s, kmax) {
 #' 
 #' @param Ym A list of sequences of states.
 #' @param Um A list of backward recurrence time processes.
-#' @param s Cardinal of the state space S.
+#' @param s Number of states s = card(E).
 #' @param kmax Maximum length of the sojourn times.
 #' @return A list giving the counting processes.
 #' 
@@ -170,10 +170,10 @@ C_convolution <- function(f, g) {
 #' Discrete-time matrix convolution product 
 #'   (See definition 3.5 p. 48)
 #' 
-#' @param a A cube of dimension \eqn{(S, S, k + 1)}.
-#' @param b A cube of dimension \eqn{(S, S, k + 1)}.
+#' @param a A cube of dimension \eqn{(s, s, k + 1)}.
+#' @param b A cube of dimension \eqn{(s, s, k + 1)}.
 #'   
-#' @return A cube of dimension \eqn{(S, S, k + 1)} giving the discrete-time 
+#' @return A cube of dimension \eqn{(s, s, k + 1)} giving the discrete-time 
 #'   matrix convolution product for each \eqn{k \in \mathbb{N}}.
 #' 
 #' @noRd
@@ -188,7 +188,7 @@ C_matrixConvolution <- function(a, b) {
 #'   @details The decomposition of the variance is as follows: 
 #'     \deqn{\sigma_{P}^{2}(i, j, k)) = \sum_{m = 1}^{s} \mu_{mm} \left\{ \underbrace{\sum_{r = 1}^{s} \underbrace{\left[\delta_{mj}\Psi_{ij} - \underbrace{(1 - H_{j}) * \psi_{im} * \psi_{rj}}_{\text{part11}} \right]^2}_{\text{part12}} * \ q_{mr}(k)}_{\text{part1}} - \left[ \underbrace{\delta_{mj} \psi_{ij} * H_{m}(k)}_{\text{part22}} - \underbrace{\sum_{r = 1}^{s} (1 - H_{j}) * \psi_{im} * \psi_{rj} * q_{mr}}_{\text{part21}} \right]^{2}(k) \right\}}
 #'   
-#' @return A cube of dimension \eqn{(S, S, k + 1)} giving the values of the 
+#' @return A cube of dimension \eqn{(s, s, k + 1)} giving the values of the 
 #'   variances for each transition from \eqn{i} to \eqn{j} and each time 
 #'   horizon \eqn{k \in \mathbb{N}}.
 #' 

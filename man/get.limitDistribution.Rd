@@ -2,22 +2,70 @@
 % Please edit documentation in R/allgenerics.R
 \name{get.limitDistribution}
 \alias{get.limitDistribution}
-\title{Method to get the limit (stationary) distribution}
+\title{Limit distribution of a semi-Markov chain}
 \usage{
 get.limitDistribution(x, klim = 10000)
 }
 \arguments{
-\item{x}{An object of S3 class \code{smmfit} or \code{smm}.}
+\item{x}{An object of S3 class \code{smm} (\link{smmparametric} or
+\link{smmnonparametric}) or \code{smmfit} (see \link{fitsmm}).}
 
 \item{klim}{Optional. The time horizon used to approximate the series in the
-computation of the mean sojourn times vector \eqn{m} (cf.
-\link{meanSojournTimes} function).}
+computation of the mean sojourn times \eqn{m} (cf. \link{meanSojournTimes}).}
 }
 \value{
-A vector of length \eqn{\textrm{card}(E)} giving the values of the
-limit distribution.
+A vector of length \eqn{s = \textrm{card}(E)}{s = card(E)} giving
+the values of the limit distribution.
 }
 \description{
-Method to get the limit (stationary) distribution of a
-semi-Markov chain.
+Computes the limit distribution \eqn{\pi}{pi} of an ergodic
+semi-Markov chain \eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N},
+\eqn{\pi_j = \lim_{k \to \infty} P(Z_k = j)}{pi_j = lim_{k -> infinity} P(Z_k = j)}
+(Barbu and Limnios, 2008, Definition 3.14 and Proposition 3.9,
+Equation (3.42), p. 65):
+\deqn{\pi_j = \frac{\nu_j\, m_j}{\sum_{l \in E} \nu_l\, m_l}, \quad j \in E,}{pi_j = nu_j m_j / sum_{l in E} nu_l m_l, j in E,}
+where \eqn{\nu}{nu} is the stationary distribution of the embedded Markov
+chain \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} (transition matrix
+\code{ptrans}) and \eqn{m_j} the mean sojourn time in state \eqn{j} (see
+\link{meanSojournTimes}).
+}
+\details{
+Notation (see \link{smmR-package} for the complete description of the
+models): \eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov
+chain, \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov
+chain, \eqn{m_j} the mean sojourn time in \eqn{j} and \eqn{s =
+  \textrm{card}(E)}{s = card(E)}.
+
+The mean sojourn times are computed from the semi-Markov kernel up
+to time \code{klim} (the series are truncated). The limit distribution of a
+semi-Markov chain is in general different from the stationary
+distribution \eqn{\nu}{nu} of its embedded Markov chain: the states with
+long sojourns have a larger weight. The Markov renewal chain is assumed
+aperiodic, irreducible and with finite mean sojourn times (assumptions of
+Proposition 3.9).
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+get.limitDistribution(x)
+
+# Each row of the transition function P(k) tends to the limit distribution
+get.P(x, k = 300)[, , 301]
+
+}
+\references{
+V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov
+Models Toward Applications - Their Use in Reliability and DNA Analysis.
+New York: Lecture Notes in Statistics, vol. 191, Springer.
+}
+\seealso{
+\link{meanSojournTimes}, \link{get.P}, \link{get.stationaryDistribution}
 }

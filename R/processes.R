@@ -24,16 +24,16 @@ processesSemiMarkov <- function(sequences, states, verbose = TRUE) {
   Ym <- lapply(processes$Ym, function(x) x + 1) # Semi-Markov chain
   Jm <- lapply(processes$Jm, function(x) x + 1) # Successively visited states (coded with numbers)
   Tm <- processes$Tm # Successive time points when state changes
-  Lm <- processes$Lm # Sojourn time
+  Xm <- processes$Xm # Sojourn time
   Um <- processes$Um # Backward recurrence time
   M <- sum(sapply(processes$Ym, length))
-  kmax <- max(unlist(Lm))
+  kmax <- max(unlist(Xm))
   
   #############################
   # Get the counting processes
   #############################
   
-  counting <- getCountingProcesses(lapply(Jm, function(x) x - 1), Lm, s, kmax)
+  counting <- getCountingProcesses(lapply(Jm, function(x) x - 1), Xm, s, kmax)
   
   if (verbose) {
     indexdiag <- seq(1, s * s, by = s + 1)
@@ -64,7 +64,7 @@ processesSemiMarkov <- function(sequences, states, verbose = TRUE) {
       Ym = Ym,
       Jm = Jm,
       Tm = Tm,
-      Lm = Lm,
+      Xm = Xm,
       Um = Um,
       counting = counting
     )

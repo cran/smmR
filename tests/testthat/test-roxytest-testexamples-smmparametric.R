@@ -2,7 +2,7 @@
 
 # File R/smmparametric.R: @testexamples
 
-test_that("Function smmparametric() @ L149", {
+test_that("Function smmparametric() @ L157", {
   
   states <- c("a", "c", "g", "t")
   s <- length(states)

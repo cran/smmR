@@ -21,7 +21,7 @@ Reliability indicators such as reliability, maintainability, availability, BMP-f
 
 The implemented methods are described in:
 
-* Barbu, V. S., & Limnios, N. (2009). Semi-Markov chains and hidden semi-Markov models toward applications: their use in reliability and DNA analysis (Vol. 191). _Springer Science & Business Media_. doi:10.1007/978-0-387-73173-5. ([Journal version](https://link.springer.com/book/10.1007/978-0-387-73173-5))
+* Barbu, V. S., & Limnios, N. (2008). Semi-Markov chains and hidden semi-Markov models toward applications: their use in reliability and DNA analysis (Vol. 191). _Springer Science & Business Media_. doi:10.1007/978-0-387-73173-5. ([Journal version](https://link.springer.com/book/10.1007/978-0-387-73173-5))
 
 * Barbu, V., & Limnios, N. (2006). Empirical estimation for discrete-time semi-Markov processes with applications in reliability. _Nonparametric Statistics_, 18(7-8), 483-498. doi:10.1080/10485250701261913. ([Journal version](https://www.tandfonline.com/doi/pdf/10.1080/10485250701261913))
 
@@ -83,8 +83,8 @@ distr <- matrix(c(NA, "geom", "geom",
                 nrow = 3, ncol = 3, byrow = TRUE) # Distribution matrix
 ```
 
-There is only one parameter for the geometrical law:
-```
+There is only one parameter for the geometric distribution:
+```R
 parameters <- array(c( NA, 0.8, 0.8,
                        0.3,  NA,  NA,
                        0.5,  NA,  NA,
@@ -118,7 +118,7 @@ You can find an application to reliability [here](https://lmrs.pages.math.cnrs.f
 
 Contributions to this package are warmly welcome. Do not hesitate to open an issue to discuss new features. 
 
-The official repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/). But to help with issues and contributions, a mirror has been setup at [Github](https://github.com/corentin-dev/smmR).
+The official repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/). Bug reports and questions can also be sent to the maintainer (see the `DESCRIPTION` file).
 
 If you want to contribute to the code, you can fork the repository, make some changes and create a pull request to have them integrated into the package. You can use the `devtools::check()` function in order to verify that tests are still passing. See also the contributing guidelines.
 

@@ -2,18 +2,61 @@
 % Please edit documentation in R/allgenerics.R
 \name{get.Kpar}
 \alias{get.Kpar}
-\title{Method to get the number of parameters of a Markov or semi-Markov chain}
+\title{Number of parameters of a Markov or semi-Markov model}
 \usage{
 get.Kpar(x)
 }
 \arguments{
-\item{x}{An object for which the number of parameters can be returned (An
-object of class \code{smm} or \code{mm}).}
+\item{x}{An object of S3 class \code{mm}, \code{mmfit}, \code{smm} (\link{smmparametric} or
+\link{smmnonparametric}) or \code{smmfit}.}
 }
 \value{
 A positive integer giving the number of parameters.
 }
 \description{
-Method to get the number of parameters of a Markov or
-such as AIC and BIC.
+Returns the number of parameters of a Markov or semi-Markov
+model, used in the computation of the information criteria AIC and BIC
+(see \link{logLik.smm}).
+}
+\details{
+Notation (see \link{smmR-package} for the complete description of the
+models): \eqn{s = \textrm{card}(E)}{s = card(E)} is the number of states,
+\eqn{k} the order of a Markov chain and \eqn{k_{max}}{kmax} the maximal
+sojourn time of a nonparametric semi-Markov model.
+
+The number of parameters is:
+\itemize{
+\item Markov chain of order \eqn{k} (\code{mm}, \code{mmfit}): the number of free
+transition probabilities, \eqn{(s - 1) s^k}{(s - 1) s^k};
+\item parametric semi-Markov model (\code{smmparametric}): the number of
+parameters of the sojourn time distributions, i.e. the sum over the
+distributions of \code{distr} of 1 (\code{"geom"}, \code{"pois"}, \code{"unif"}) or 2
+(\code{"nbinom"}, \code{"dweibull"});
+\item nonparametric semi-Markov model (\code{smmnonparametric}) with maximal
+sojourn time \eqn{k_{max}}{kmax}: \eqn{s (s - 2) (k_{max} - 1)}{s (s - 2) (kmax - 1)}
+for \code{"fij"}, \eqn{s (k_{max} - 1)}{s (kmax - 1)} for \code{"fi"} and
+\code{"fj"}, and \eqn{k_{max} - 1}{kmax - 1} for \code{"f"}.
+}
+}
+\examples{
+# Markov chain of order 2 on 2 states: (2 - 1) * 2^2 = 4 parameters
+x <- mm(states = c("a", "b"), init = rep(1/4, 4), k = 2,
+        ptrans = matrix(c(0.9, 0.1, 0.5, 0.5, 0.2, 0.8, 0.3, 0.7),
+                        nrow = 4, byrow = TRUE))
+get.Kpar(x)
+
+# Parametric semi-Markov model: geom (1) + pois (1) + dweibull (2) = 4
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+y <- smmparametric(states = c("a", "b", "c"), init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+get.Kpar(y)
+
+}
+\seealso{
+\link{logLik.smm}, \link{mm}, \link{smmparametric}, \link{smmnonparametric}
 }

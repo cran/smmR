@@ -17,3 +17,11 @@ object of class \code{mm} or not.
 \code{is.mm} returns \code{TRUE} if \code{x} is an object of
 class \code{mm}.
 }
+\examples{
+x <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+        ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), nrow = 2, byrow = TRUE))
+
+is.mm(x)
+is.mm("a")
+
+}

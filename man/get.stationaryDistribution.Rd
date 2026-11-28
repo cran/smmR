@@ -2,19 +2,52 @@
 % Please edit documentation in R/allgenerics.R
 \name{get.stationaryDistribution}
 \alias{get.stationaryDistribution}
-\title{Method to get the stationary distribution}
+\title{Stationary distribution of a Markov chain}
 \usage{
 get.stationaryDistribution(x)
 }
 \arguments{
-\item{x}{An object of S3 class \code{mm} or \code{mmfit}.}
+\item{x}{An object of S3 class \code{mm} (see \link{mm}) or \code{mmfit} (see \link{fitmm}).}
 }
 \value{
-A vector of length \eqn{\textrm{card}(E)} giving the values of the
-stationary distribution.
+A vector of length \eqn{s^k} (named with the words of length
+\eqn{k} for \eqn{k > 1}) giving the values of the stationary
+distribution; for \eqn{k = 1}, a vector of length
+\eqn{s = \textrm{card}(E)}{s = card(E)}.
 }
 \description{
-Method to get the stationary distribution of a Markov chain.
-If the order of the Markov chain is higher than one, a block matrix is
-computed to get the stationary distribution.
+Computes the stationary distribution \eqn{\mu}{mu} of a Markov
+chain \eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} with transition
+matrix \eqn{P}, i.e. the probability vector solution of
+\eqn{\mu P = \mu}{mu P = mu}.
+}
+\details{
+Notation (see \link{smmR-package} for the complete description of the
+models): \eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of
+order \eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)} and
+transition matrix \code{ptrans} of dimension \eqn{(s^k, s)}.
+
+For a Markov chain of order \eqn{k > 1}, \code{ptrans} (of dimension
+\eqn{(s^k, s)}{(s^k, s)}) is first written as the transition matrix of
+the Markov chain of order 1 of the words of length \eqn{k}, of dimension
+\eqn{(s^k, s^k)}{(s^k, s^k)}; the stationary distribution is then a
+distribution on these words.
+
+The chain is assumed irreducible, so that the stationary distribution is
+unique. For semi-Markov chains, see \link{get.limitDistribution}.
+}
+\examples{
+x <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+        ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), nrow = 2, byrow = TRUE))
+get.stationaryDistribution(x)   # 0.75 0.25
+
+# Order 2: distribution on the words "aa", "ab", "ba", "bb"
+y <- mm(states = c("a", "b"), init = rep(1/4, 4), k = 2,
+        ptrans = matrix(c(0.9, 0.1, 0.5, 0.5, 0.2, 0.8, 0.3, 0.7),
+                        nrow = 4, byrow = TRUE))
+get.stationaryDistribution(y)
+
+}
+\seealso{
+\link{mm}, \link{fitmm}, \link{get.limitDistribution}
 }

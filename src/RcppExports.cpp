@@ -45,16 +45,16 @@ BEGIN_RCPP
 END_RCPP
 }
 // getCountingProcesses
-List getCountingProcesses(List& Jm, List& Lm, arma::uword& s, arma::uword& kmax);
-RcppExport SEXP _smmR_getCountingProcesses(SEXP JmSEXP, SEXP LmSEXP, SEXP sSEXP, SEXP kmaxSEXP) {
+List getCountingProcesses(List& Jm, List& Xm, arma::uword& s, arma::uword& kmax);
+RcppExport SEXP _smmR_getCountingProcesses(SEXP JmSEXP, SEXP XmSEXP, SEXP sSEXP, SEXP kmaxSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< List& >::type Jm(JmSEXP);
-    Rcpp::traits::input_parameter< List& >::type Lm(LmSEXP);
+    Rcpp::traits::input_parameter< List& >::type Xm(XmSEXP);
     Rcpp::traits::input_parameter< arma::uword& >::type s(sSEXP);
     Rcpp::traits::input_parameter< arma::uword& >::type kmax(kmaxSEXP);
-    rcpp_result_gen = Rcpp::wrap(getCountingProcesses(Jm, Lm, s, kmax));
+    rcpp_result_gen = Rcpp::wrap(getCountingProcesses(Jm, Xm, s, kmax));
     return rcpp_result_gen;
 END_RCPP
 }

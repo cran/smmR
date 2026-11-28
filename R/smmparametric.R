@@ -2,7 +2,15 @@
 #' 
 #' @description Creates a parametric model specification for a semi-Markov model.
 #' 
-#' @details This function creates a semi-Markov model object in the parametric 
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+#'   \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+#'   (initial distribution `init`, transition matrix \eqn{p} = `ptrans`),
+#'   \eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+#'   \eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+#'   kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+#'
+#'   This function creates a semi-Markov model object in the parametric 
 #' case, taking into account the type of sojourn time and the censoring 
 #' described in references. For the parametric specification, several discrete 
 #' distributions are considered (see below).
@@ -28,7 +36,7 @@
 #'    \item the semi-Markov kernel \eqn{q_{ij}(k) = P( J_{m+1} = j, T_{m+1} - T_{m} = k | J_{m} = i )};
 #'    \item the transition matrix \eqn{(p_{trans}(i,j))_{i,j} \in states} of the embedded Markov chain \eqn{J = (J_m)_m}, \eqn{p_{trans}(i,j) = P( J_{m+1} = j | J_m = i )};
 #'    \item the initial distribution \eqn{\mu_i = P(J_1 = i) = P(Z_1 = i)}, \eqn{i \in 1, 2, \dots, s};
-#'    \item the conditional sojourn time distributions \eqn{(f_{ij}(k))_{i,j} \in states,\ k \in N ,\ f_{ij}(k) = P(T_{m+1} - T_m = k | J_m = i, J_{m+1} = j )},
+#'    \item the conditional sojourn time distributions \eqn{(f_{ij}(k))_{i,j} \in states,\ k \in \mathbb{N} ,\ f_{ij}(k) = P(T_{m+1} - T_m = k | J_m = i, J_{m+1} = j )},
 #'      \eqn{f} is specified by the argument `param` in the parametric case.
 #'  }
 #'  
@@ -196,7 +204,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   }
   
   if (!all((apply(ptrans, 1, sum) >= 1 - sqrt(.Machine$double.eps)) & (apply(ptrans, 1, sum) <= 1 + sqrt(.Machine$double.eps)))) {
-    stop("'ptrans' is not a stochastic matrix (column sums accross rows must be equal to one for each row)")
+    stop("'ptrans' is not a stochastic matrix (the sum of each row must be equal to one)")
   }
   
   #############################
@@ -370,6 +378,20 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
 #' @return `is.smmparametric` returns `TRUE` or `FALSE` depending on whether 
 #'   `x` is an object of class `smmparametric` or not.
 #' 
+#' @examples
+#' states <- c("a", "b", "c")
+#' ptrans <- matrix(c(0, 0.6, 0.4,
+#'                    0.5, 0, 0.5,
+#'                    0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+#' param <- matrix(c(0.3, 2, 0.6,
+#'                   NA, NA, 0.8), nrow = 3)
+#' x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+#'                    ptrans = ptrans, type.sojourn = "fi",
+#'                    distr = c("geom", "pois", "dweibull"), param = param)
+#'
+#' is.smmparametric(x)
+#' is.smmnonparametric(x)
+#'
 #' @export
 #' 
 is.smmparametric <- function(x) {
@@ -378,7 +400,7 @@ is.smmparametric <- function(x) {
 
 
 # Method used to compute the semi-Markov kernel q 
-# (see method getKernel.smmparametric)
+# (see method get.kernel.smmparametric)
 .get.fijk.smmparametric <- function(x, k) {
   
   s <- x$s
@@ -535,6 +557,10 @@ get.f.smmparametric <- function(x, k) {
   
   f <- .get.f.smmparametric(x = x, k = k)
   
+  if (x$type.sojourn == "f") {
+    f <- as.vector(f) # a vector, as for a nonparametric model
+  }
+  
   return(f)
   
 }
@@ -637,7 +663,7 @@ get.Kpar.smmparametric <- function(x) {
       maskNbijk <- Nbijk != 0 & Fbar != 0
       
       # Contribution of the last right censored time to the log-likelihood
-      Fbarj <- t(apply(X = apply(X = getKernel.smmparametric(x = x, k = kmax)[, , -1], MARGIN = c(2, 3), sum), MARGIN = 1, cumsum))
+      Fbarj <- t(apply(X = apply(X = get.kernel.smmparametric(x = x, k = kmax)[, , -1], MARGIN = c(2, 3), sum), MARGIN = 1, cumsum))
       
       Neik <- processes$counting$Neik
       maskNeik <- Neik != 0 & Fbarj != 0
@@ -750,8 +776,8 @@ get.Kpar.smmparametric <- function(x) {
 #' 
 AIC.smmparametric <- function(object, ...) {
 
-  sequences = list(...)[1]
-  logLik <- logLik(object, sequences)
+  sequences <- .getSequences(...)
+  logLik <- logLik(object, sequences = sequences)
   
   kpar <- .get.Kpar(object)
   
@@ -777,8 +803,8 @@ AIC.smmparametric <- function(object, ...) {
 #' 
 BIC.smmparametric <- function(object, ...) {
   
-  sequences = list(...)[1]
-  logLik <- logLik(object, sequences)
+  sequences <- .getSequences(...)
+  logLik <- logLik(object, sequences = sequences)
   
   kpar <- .get.Kpar(object)
   
@@ -815,7 +841,7 @@ BIC.smmparametric <- function(object, ...) {
 #' 
 #' @export
 #' 
-getKernel.smmparametric <- function(x, k, var = FALSE, klim = 10000) {
+get.kernel.smmparametric <- function(x, k, var = FALSE, klim = 10000) {
   
   #############################
   # Checking parameters k
@@ -893,14 +919,8 @@ logLik.smmparametric <- function(object, ...) {
   # Checking parameters sequences and states
   #############################
 
-  sequences = list(...)[1]
-  if (!(is.list(sequences) & all(sapply(sequences, class) %in% c("character", "numeric")))) {
-    stop("The parameter 'sequences' should be a list of vectors")
-  }
-  
-  if (!all(unique(unlist(sequences)) %in% object$states)) {
-    stop("Some states in the list of observed sequences 'sequences' are not in the state space given by the model 'object'")
-  }
+  sequences <- .getSequences(...)
+  .checkSequences(sequences = sequences, states = object$states)
   
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
   logLik <- .logLik.smmparametric(x = object, processes = processes)

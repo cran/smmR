@@ -17,28 +17,49 @@ computation of the mean sojourn times vector \eqn{m} (cf.
 \link{meanSojournTimes} function).}
 }
 \value{
-A vector of length \eqn{\textrm{card}(E)} giving the values of the
+A vector of length \eqn{s = \textrm{card}(E)}{s = card(E)} giving the values of the
 mean sojourn times for each state \eqn{i \in E}.
 }
 \description{
 The mean sojourn time is the mean time spent in each state.
 }
 \details{
-Consider a system (or a component) \eqn{S_{ystem}} whose possible
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} is the embedded Markov chain,
+\eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times, \eqn{H_i}
+the cumulative distribution function of the sojourn time in state \eqn{i} and
+\eqn{s = \textrm{card}(E)}{s = card(E)}.
+
+Consider a system (or a component) \eqn{\mathcal{S}}{S} whose possible
 states during its evolution in time are \eqn{E = \{1,\dots,s\}}.
 
 We are interested in investigating the mean sojourn times of a
-discrete-time semi-Markov system \eqn{S_{ystem}}. Consequently, we suppose
+discrete-time semi-Markov system \eqn{\mathcal{S}}{S}. Consequently, we suppose
 that the evolution in time of the system is governed by an E-state space
-semi-Markov chain \eqn{(Z_k)_{k \in N}}. The state of the system is given
-at each instant \eqn{k \in N} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}.
+semi-Markov chain \eqn{(Z_k)_{k \in \mathbb{N}}}. The state of the system is given
+at each instant \eqn{k \in \mathbb{N}} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}.
 
-Let \eqn{T = (T_{n})_{n \in N}} denote the successive time points when
-state changes in \eqn{(Z_{n})_{n \in N}} occur and let also
-\eqn{J = (J_{n})_{n \in N}} denote the successively visited states at
+Let \eqn{T = (T_{n})_{n \in \mathbb{N}}} denote the successive time points when
+state changes in \eqn{(Z_{n})_{n \in \mathbb{N}}} occur and let also
+\eqn{J = (J_{n})_{n \in \mathbb{N}}} denote the successively visited states at
 these time points.
 
 The mean sojourn times vector is defined as follows:
 
 \deqn{m_{i} = E[T_{1} | Z_{0} = j] = \sum_{k \geq 0} (1 - P(T_{n + 1} - T_{n} \leq k | J_{n} = j)) = \sum_{k \geq 0} (1 - H_{j}(k)),\ i \in E}
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+meanSojournTimes(x)
+meanSojournTimes(x, states = c("a", "b"))
+
 }

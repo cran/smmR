@@ -21,6 +21,15 @@ mmfit <- function(mm, M, logLik, sequences) {
 #' @return `is.mmfit` returns `TRUE` or `FALSE` depending on whether `x` is an 
 #'   object of class `mmfit` or not.
 #' 
+#' @examples
+#' x <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+#'         ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#'
+#' seqs <- simulate(x, nsim = 2000, seed = 1)
+#' est <- fitmm(sequences = seqs, states = c("a", "b"), k = 1)
+#' is.mmfit(est)
+#' is.mmfit(x)
+#'
 #' @export
 #' 
 is.mmfit <- function(x) {
@@ -50,8 +59,8 @@ is.mmfit <- function(x) {
 #' 
 AIC.mmfit <- function(object, ...) {
   
-  sequences = list(...)[1]
-  logLik <- logLik(object, sequences)
+  sequences <- .getSequences(...)
+  logLik <- logLik(object, sequences = sequences)
   
   kpar <- .get.Kpar(object)
   
@@ -77,8 +86,8 @@ AIC.mmfit <- function(object, ...) {
 #' 
 BIC.mmfit <- function(object, ...) {
   
-  sequences = list(...)[1]
-  logLik <- logLik(object, sequences)
+  sequences <- .getSequences(...)
+  logLik <- logLik(object, sequences = sequences)
   
   kpar <- .get.Kpar(object)
   
@@ -111,17 +120,10 @@ BIC.mmfit <- function(object, ...) {
 logLik.mmfit <- function(object, ...) {
   
   # Computing a new value of log-likelihood based on the parameter sequences
-  sequences = list(...)[1]
+  sequences <- .getSequences(...)
   if (!is.null(sequences)) {
     
-    if (!(is.list(sequences) & all(sapply(sequences, class) %in% c("character", "numeric")))) {
-      stop("The parameter 'sequences' should be a list of vectors")
-    }
-    
-    if (!all(unique(unlist(sequences)) %in% object$states)) {
-      stop("Some states in the list of observed sequences 'sequences' 
-         are not in the state space given by the model 'object'")
-    }
+    .checkSequences(sequences = sequences, states = object$states)
     
     NextMethod(object)
     
@@ -138,7 +140,13 @@ logLik.mmfit <- function(object, ...) {
 #' 
 #' @description Simulates sequences from a fitted Markov model.
 #' 
-#' @details If `nsim` is a single integer then a chain of that length is 
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+#'   \eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+#'   distribution `init` and transition matrix `ptrans` of dimension \eqn{(s^k,
+#'   s)}.
+#'
+#'   If `nsim` is a single integer then a chain of that length is 
 #'   produced. If `nsim` is a vector of integers, then `length(nsim)` 
 #'   sequences are generated with respective lengths.
 #' 
@@ -153,6 +161,16 @@ logLik.mmfit <- function(object, ...) {
 #' 
 #' @seealso [mm], [fitmm]
 #' 
+#' @examples
+#' x <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+#'         ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#'
+#' seqs <- simulate(x, nsim = 2000, seed = 1)
+#' est <- fitmm(sequences = seqs, states = c("a", "b"), k = 1)
+#'
+#' # Sequence simulated from the estimated model
+#' head(simulate(est, nsim = 50, seed = 2)[[1]], 20)
+#'
 #' @export
 #' 
 simulate.mmfit <- function(object, nsim = 1, seed = NULL, ...) {

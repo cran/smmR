@@ -4,8 +4,14 @@
 #'   initial distribution of a k-th order Markov chain starting from one or 
 #'   several sequences.
 #' 
-#' @details Let \eqn{X_1, X_2, ..., X_n} be a trajectory of length \eqn{n} of 
-#'   the Markov chain \eqn{X = (X_m)_{m \in N}} of order \eqn{k = 1} with 
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+#'   \eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+#'   distribution `init` and transition matrix `ptrans` of dimension \eqn{(s^k,
+#'   s)}.
+#'
+#'   Let \eqn{X_1, X_2, ..., X_n} be a trajectory of length \eqn{n} of 
+#'   the Markov chain \eqn{X = (X_m)_{m \in \mathbb{N}}} of order \eqn{k = 1} with 
 #'   transition matrix \eqn{p_{trans}(i,j) = P(X_{m+1} = j | X_m = i)}. The 
 #'   maximum likelihood estimation of the transition matrix is 
 #'   \eqn{\widehat{p_{trans}}(i,j) = \frac{N_{ij}}{N_{i.}}}, where \eqn{N_{ij}}
@@ -20,7 +26,7 @@
 #'    \item{Maximum Likelihood Estimator: }{The Maximum Likelihood Estimator 
 #'      for the initial distribution. The formula is: 
 #'      \eqn{\widehat{\mu_i} = \frac{Nstart_i}{L}}, where \eqn{Nstart_i} is 
-#'      the number of occurences of the word \eqn{i} (of length \eqn{k}) at 
+#'      the number of occurrences of the word \eqn{i} (of length \eqn{k}) at 
 #'      the beginning of each sequence and \eqn{L} is the number of sequences. 
 #'      This estimator is reliable when the number of sequences \eqn{L} is high.}
 #'    \item{Stationary distribution: }{The stationary distribution is used as 
@@ -32,7 +38,7 @@
 #'    \item{Frequencies of each word: }{The initial distribution is estimated 
 #'      by taking the frequencies of the words of length `k` for all sequences.
 #'      The formula is \eqn{\widehat{\mu_i} = \frac{N_i}{N}}, where \eqn{N_i} 
-#'      is the number of occurences of the word \eqn{i} (of length \eqn{k}) in 
+#'      is the number of occurrences of the word \eqn{i} (of length \eqn{k}) in 
 #'      the sequences and \eqn{N} is the sum of the lengths of the sequences.}
 #'    \item{Product of the frequencies of each state: }{The initial distribution 
 #'      is estimated by using the product of the frequencies of each state 
@@ -103,7 +109,7 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
   # Checking parameters sequences and states
   #############################
   
-  if (!(is.list(sequences) & all(sapply(sequences, class) %in% c("character", "numeric")))) {
+  if (!(is.list(sequences) && all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
     stop("The parameter 'sequences' should be a list of vectors")
   }
   

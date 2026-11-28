@@ -206,7 +206,7 @@ print(x = estimate$ptrans, digits = 2)
 We can also plot the estimated sojourn time densities. For example, let
 us plot the sojourn time distribution $\hat{f}_{23}$:
 
-```{r}
+```{r fig.alt = "Sojourn time density function for the current state i=2 and the next state j=3, estimate compared to true value."}
 plot(x = estimate, i = "2", j = "3", type = "l", col = "blue")
 
 lines(x = 1:estimate$kmax, y = ddweibull(x = 1:estimate$kmax, q = 0.5, beta = 0.7), 
@@ -226,8 +226,8 @@ their asymptotic confidence intervals.
 
 ## Reliability
 
-Consider a system $S_{ystem}$ starting to function at time $k = 0$. The
-**reliability** of $S_{ystem}$ at time $k \in \mathbb{N}$ is the
+Consider a system $\mathcal{S}$ starting to function at time $k = 0$. The
+**reliability** of $\mathcal{S}$ at time $k \in \mathbb{N}$ is the
 probability that the system has functioned without failure in the period
 $[0, k]$. Let's take $k = 300$.
 
@@ -241,7 +241,7 @@ trueReliab <- reliability(x = factory, k = k, upstates = upstates)
 estReliab <- reliability(x = estimate, k = k, upstates = upstates)
 ```
 
-```{r}
+```{r fig.alt = "Reliability compared to true value."}
 plot(x = 0:k, y = trueReliab[, 1], type = "l", cex = 2.5, ylim = c(0, 1), 
      col = "red", main = "Reliability", xlab = "k", ylab = "R(k)")
 
@@ -256,7 +256,7 @@ legend(x = "topright",
 ## Availability
 
 The pointwise (or instantaneous) **availability** of a system
-$S_{ystem}$ at time $k \in \mathbb{N}$ is the probability that the
+$\mathcal{S}$ at time $k \in \mathbb{N}$ is the probability that the
 system is operational at time $k$ (independently of the fact that the
 system has failed or not in $[0, k)$).
 
@@ -265,7 +265,7 @@ trueAvail <- availability(x = factory, k = k, upstates = upstates)
 estAvail <- availability(x = estimate, k = k, upstates = upstates)
 ```
 
-```{r}
+```{r fig.alt = "Availability compared to true value."}
 plot(x = 0:k, y = trueAvail[, 1], type = "l", cex = 2.5, ylim = c(0.95, 1), 
      col = "red", main = "Availability", xlab = "k", ylab = "A(k)")
 
@@ -281,14 +281,14 @@ legend(x = "topright",
 
 Following the lines of **@BarbuLimnios2008**, we consider two different
 definitions of the failure rate function. The first one is the usual
-failure rate, introduced by Barlow, Marshall and Prochan (**@Barlow1963**),
+failure rate, introduced by Barlow, Marshall and Proschan (**@Barlow1963**),
 that we will call BMP-failure rate. The second one is a failure rate
 adapted for the work in discrete time, proposed by Roy and Gupta 
 (**@Roy1992**), that we will call RG-failure rate.
 
 ### BMP-failure rate
 
-Consider a system $S_{ystem}$ starting to work at time $k = 0$. The
+Consider a system $\mathcal{S}$ starting to work at time $k = 0$. The
 **BMP-failure rate** at time $k \in \mathbb{N},$ denoted by
 $\lambda(k),$ is the conditional probability that the failure of the
 system occurs at time $k$, given that the system has worked until time
@@ -299,7 +299,7 @@ trueBMP <- failureRate(x = factory, k = k, upstates = upstates)
 estBMP <- failureRate(x = estimate, k = k, upstates = upstates)
 ```
 
-```{r}
+```{r fig.alt = "BMP-failure rate compared to true value."}
 plot(x = 0:k, y =  trueBMP[, 1], type = "l", cex = 2.5, ylim = c(0, 0.025), 
      col = "red", main = "BMP-failure rate", xlab = "k", ylab = bquote(lambda(k)))
 
@@ -320,7 +320,7 @@ trueRG <- failureRate(x = factory, k = k, upstates = upstates, failure.rate = "R
 estRG <- failureRate(x = estimate, k = k, upstates = upstates, failure.rate = "RG")
 ```
 
-```{r}
+```{r fig.alt = "RG-failure rate compared to true value."}
 plot(x = 0:k, y =  trueRG[, 1], type = "l", cex = 2.5, ylim = c(0, 0.03), 
      col = "red", main = "RG-failure rate", xlab = "k", ylab = "r(k)")
 
@@ -336,7 +336,7 @@ legend(x = "topright",
 
 ### Mean time to failure (MTTF)
 
-Consider a system $S_{ystem}$ starting to work at time $k = 0$. The
+Consider a system $\mathcal{S}$ starting to work at time $k = 0$. The
 **mean time to failure** (MTTF) is defined as the mean lifetime.
 
 ```{r}
@@ -351,7 +351,7 @@ print(estMTTF)
 
 ### Mean time to repair (MTTR)
 
-Consider a system $S_{ystem}$ that has just entered the failure states
+Consider a system $\mathcal{S}$ that has just entered the failure states
 at time $k = 0$. The **mean time to repair (MTTR)** is defined as the
 mean of the repair duration.
 

@@ -2,6 +2,12 @@
 #' 
 #' @description Creates a model specification of a Markov model.
 #' 
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+#'   \eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+#'   distribution `init` and transition matrix `ptrans` of dimension \eqn{(s^k,
+#'   s)}.
+#'
 #' @param states Vector of state space of length s.
 #' @param k Order of the Markov chain.
 #' @param init Vector of initial distribution of length s ^ k.
@@ -80,7 +86,7 @@ mm <- function(states, init, ptrans, k = 1) {
   }
   
   if (!all((apply(ptrans, 1, sum) >= 1 - sqrt(.Machine$double.eps)) | (apply(ptrans, 1, sum) <= 1 + sqrt(.Machine$double.eps)))) {
-    stop("'ptrans' is not a stochastic matrix (column sums accross rows must be equal to one for each row)")
+    stop("'ptrans' is not a stochastic matrix (the sum of each row must be equal to one)")
   }
   
   
@@ -106,6 +112,13 @@ mm <- function(states, init, ptrans, k = 1) {
 #' @return `is.mm` returns `TRUE` or `FALSE` depending on whether `x` is an 
 #'   object of class `mm` or not.
 #' 
+#' @examples
+#' x <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+#'         ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#'
+#' is.mm(x)
+#' is.mm("a")
+#'
 #' @export
 #' 
 is.mm <- function(x) {
@@ -189,8 +202,8 @@ get.Kpar.mm <- function(x) {
 #' 
 AIC.mm <- function(object, ...) {
   
-  sequences = list(...)[1]
-  logLik <- logLik(object, sequences)
+  sequences <- .getSequences(...)
+  logLik <- logLik(object, sequences = sequences)
   
   kpar <- .get.Kpar(object)
   
@@ -216,8 +229,8 @@ AIC.mm <- function(object, ...) {
 #' 
 BIC.mm <- function(object, ...) {
   
-  sequences = list(...)[1]
-  logLik <- logLik(object, sequences)
+  sequences <- .getSequences(...)
+  logLik <- logLik(object, sequences = sequences)
   
   kpar <- .get.Kpar(object)
   
@@ -244,20 +257,13 @@ BIC.mm <- function(object, ...) {
 #' 
 logLik.mm <- function(object, ...) {
 
-  sequences = list(...)[1]
+  sequences <- .getSequences(...)
   
   #############################
   # Checking parameters sequences and states
   #############################
   
-  if (!(is.list(sequences) & all(sapply(sequences, class) %in% c("character", "numeric")))) {
-    stop("The parameter 'sequences' should be a list of vectors")
-  }
-  
-  if (!all(unique(unlist(sequences)) %in% object$states)) {
-    stop("Some states in the list of observed sequences 'sequences' 
-         are not in the state space given by the model 'object'")
-  }
+  .checkSequences(sequences = sequences, states = object$states)
   
   processes <- processesMarkov(sequences = sequences, states = object$states, k = object$k, verbose = FALSE)
   logLik <- .logLik.mm(x = object, processes = processes)
@@ -271,7 +277,13 @@ logLik.mm <- function(object, ...) {
 #' 
 #' @description Simulates k-th order Markov chains.
 #' 
-#' @details If `nsim` is a single integer then a chain of that length is 
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+#'   \eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+#'   distribution `init` and transition matrix `ptrans` of dimension \eqn{(s^k,
+#'   s)}.
+#'
+#'   If `nsim` is a single integer then a chain of that length is 
 #'   produced. If `nsim` is a vector of integers, then `length(nsim)` 
 #'   sequences are generated with respective lengths.
 #' 

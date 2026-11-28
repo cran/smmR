@@ -25,9 +25,26 @@ A list of vectors representing the sequences.
 Simulates sequences from a fitted Markov model.
 }
 \details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_n)_{n \in \mathbb{N}}}{(Z_n), n in N} is a Markov chain of order
+\eqn{k} on \eqn{E}, with \eqn{s = \textrm{card}(E)}{s = card(E)}, initial
+distribution \code{init} and transition matrix \code{ptrans} of dimension \eqn{(s^k,
+  s)}.
+
 If \code{nsim} is a single integer then a chain of that length is
 produced. If \code{nsim} is a vector of integers, then \code{length(nsim)}
 sequences are generated with respective lengths.
+}
+\examples{
+x <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+        ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), nrow = 2, byrow = TRUE))
+
+seqs <- simulate(x, nsim = 2000, seed = 1)
+est <- fitmm(sequences = seqs, states = c("a", "b"), k = 1)
+
+# Sequence simulated from the estimated model
+head(simulate(est, nsim = 50, seed = 2)[[1]], 20)
+
 }
 \seealso{
 \link{mm}, \link{fitmm}

@@ -24,17 +24,23 @@ variance.}
 }
 \value{
 A matrix with \eqn{k + 1} rows, and with columns giving values of
-the reliability, variances, lower and upper asymptotic confidence limits
+the reliability, asymptotic variances (\code{sigma2}), lower (\code{lwr}) and upper (\code{upr}) asymptotic confidence limits
 (if \code{x} is an object of class \code{smmfit}).
 }
 \description{
-Consider a system \eqn{S_{ystem}} starting to function at time
-\eqn{k = 0}. The reliability or the survival function of \eqn{S_{ystem}}
-at time \eqn{k \in N} is the probability that the system has functioned
+Consider a system \eqn{\mathcal{S}}{S} starting to function at time
+\eqn{k = 0}. The reliability or the survival function of \eqn{\mathcal{S}}{S}
+at time \eqn{k \in \mathbb{N}} is the probability that the system has functioned
 without failure in the period \eqn{[0, k]}.
 }
 \details{
-Consider a system (or a component) \eqn{S_{ystem}} whose possible
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{E = U \cup D}{E = U u D} the partition into up and down states, \eqn{s =
+  \textrm{card}(E)}{s = card(E)}, \eqn{s_1 = \textrm{card}(U)}{s_1 = card(U)}
+and \eqn{T_D} the first passage time to \eqn{D}.
+
+Consider a system (or a component) \eqn{\mathcal{S}}{S} whose possible
 states during its evolution in time are \eqn{E = \{1,\dots,s\}}.
 Denote by \eqn{U = \{1,\dots,s_1\}} the subset of operational states of
 the system (the up states) and by \eqn{D = \{s_1 + 1,\dots, s\}} the
@@ -46,12 +52,12 @@ system, whereas the states of \eqn{D} can be seen as failures of the
 systems with different modes.
 
 We are interested in investigating the reliability of a discrete-time
-semi-Markov system \eqn{S_{ystem}}. Consequently, we suppose that the
+semi-Markov system \eqn{\mathcal{S}}{S}. Consequently, we suppose that the
 evolution in time of the system is governed by an E-state space
-semi-Markov chain \eqn{(Z_k)_{k \in N}}. The system starts to work at
+semi-Markov chain \eqn{(Z_k)_{k \in \mathbb{N}}}. The system starts to work at
 instant \eqn{0} and the state of the system is given at each instant
-\eqn{k \in N} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}, for a certain
-\eqn{i \in U}, means that the system \eqn{S_{ystem}} is in operating mode
+\eqn{k \in \mathbb{N}} by \eqn{Z_k}: the event \eqn{\{Z_k = i\}}, for a certain
+\eqn{i \in U}, means that the system \eqn{\mathcal{S}}{S} is in operating mode
 \eqn{i} at time \eqn{k}, whereas \eqn{\{Z_k = j\}}, for a certain
 \eqn{j \in D}, means that the system is not operational at time \eqn{k}
 due to the mode of failure \eqn{j} or that the system is under the
@@ -60,9 +66,9 @@ repairing mode \eqn{j}.
 Let \eqn{T_D} denote the first passage time in subset \eqn{D}, called
 the lifetime of the system, i.e.,
 
-\deqn{T_D := \textrm{inf}\{ n \in N;\ Z_n \in D\}\ \textrm{and}\ \textrm{inf}\ \emptyset := \infty.}
+\deqn{T_D := \textrm{inf}\{ n \in \mathbb{N};\ Z_n \in D\}\ \textrm{and}\ \textrm{inf}\ \emptyset := \infty.}
 
-The reliability or the survival function at time \eqn{k \in N} of a
+The reliability or the survival function at time \eqn{k \in \mathbb{N}} of a
 discrete-time semi-Markov system is:
 
 \deqn{R(k) := P(T_D > k) = P(Zn \in U,n = 0,\dots,k)}
@@ -70,6 +76,29 @@ discrete-time semi-Markov system is:
 which can be rewritten as follows:
 
 \deqn{R(k) = \sum_{i \in U} P(Z_0 = i) P(T_D > k | Z_0 = i) = \sum_{i \in U} \alpha_i P(T_D > k | Z_0 = i)}
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+# Up states "a" and "b", down state "c"
+reliability(x, k = 10, upstates = c("a", "b"))
+
+# Estimation on a simulated sequence
+seqs <- simulate(x, nsim = 5000, seed = 1)
+est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fi",
+              distr = c("geom", "pois", "dweibull"))
+
+# Estimated reliability with asymptotic confidence intervals
+head(reliability(est, k = 10, upstates = c("a", "b")))
+
 }
 \references{
 V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov

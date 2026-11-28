@@ -7,7 +7,15 @@
 #'   distributions are considered (Uniform, Geometric, Poisson, Discrete 
 #'   Weibull and Negative Binomial).
 #'   
-#' @details This function estimates a semi-Markov model in parametric or 
+#' @details Notation (see [smmR-package] for the complete description of the models):
+#'   \eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+#'   \eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+#'   (initial distribution `init`, transition matrix \eqn{p} = `ptrans`),
+#'   \eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+#'   \eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+#'   kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+#'
+#'   This function estimates a semi-Markov model in parametric or 
 #' non-parametric case, taking into account the type of sojourn time and the 
 #' censoring described in references. The non-parametric estimation concerns 
 #' sojourn time distributions defined by the user. For the parametric 
@@ -41,7 +49,7 @@
 #'    \item the transition matrix \eqn{(p_{trans}(i,j))_{i,j} \in states} of the 
 #'      embedded Markov chain \eqn{J = (J_m)_m}, \eqn{p_{trans}(i,j) = P( J_{m+1} = j | J_m = i )};
 #'    \item the initial distribution \eqn{\mu_i = P(J_1 = i) = P(Z_1 = i)}, \eqn{i \in 1, 2, \dots, s};
-#'    \item the conditional sojourn time distributions \eqn{(f_{ij}(k))_{i,j} \in states,\ k \in N ,\ f_{ij}(k) = P(T_{m+1} - T_m = k | J_m = i, J_{m+1} = j )},
+#'    \item the conditional sojourn time distributions \eqn{(f_{ij}(k))_{i,j} \in states,\ k \in \mathbb{N} ,\ f_{ij}(k) = P(T_{m+1} - T_m = k | J_m = i, J_{m+1} = j )},
 #'      \eqn{f} is specified by the argument `param` in the parametric case 
 #'      and by `distr` in the non-parametric case.
 #'  }
@@ -54,7 +62,7 @@
 #'   \item{Maximum Likelihood Estimator: }{The Maximum Likelihood Estimator 
 #'     for the initial distribution. The formula is: 
 #'     \eqn{\widehat{\mu_i} = \frac{Nstart_i}{L}}, where \eqn{Nstart_i} is 
-#'     the number of occurences of the word \eqn{i} (of length \eqn{k}) at 
+#'     the number of occurrences of the word \eqn{i} (of length \eqn{k}) at 
 #'     the beginning of each sequence and \eqn{L} is the number of sequences. 
 #'     This estimator is reliable when the number of sequences \eqn{L} is high.}
 #'   \item{Limit (stationary) distribution: }{The limit (stationary) 
@@ -127,7 +135,9 @@
 #'       equal to \eqn{1 / s}, with \eqn{s} the number of states.
 #'   }
 #' @param cens.beg Optional. A logical value indicating whether or not 
-#'   sequences are censored at the beginning.
+#'   sequences are censored at the beginning. The censoring at the beginning
+#'   is only available for the parametric estimation (`distr` different from
+#'   `"nonparametric"`).
 #' @param cens.end Optional. A logical value indicating whether or not 
 #'   sequences are censored at the end.
 #' @return Returns an object of S3 class `smmfit` (inheriting from the S3 
@@ -218,7 +228,7 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   # Checking parameters sequences and states
   #############################
   
-  if (!(is.list(sequences) & all(sapply(sequences, class) %in% c("character", "numeric")))) {
+  if (!(is.list(sequences) && all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
     stop("The parameter 'sequences' should be a list of vectors")
   }
   
