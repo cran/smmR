@@ -27,7 +27,7 @@ test_that("logLik, AIC and BIC work for fitted semi-Markov models", {
 test_that("logLik, AIC and BIC work for specified models", {
   ll <- logLik(smmspec, sequences = seq5000)
   expect_true(is.finite(ll))
-  expect_equal(AIC(smmspec, sequences = seq5000), -2 * ll + 2 * get.Kpar(smmspec))
+  expect_equal(AIC(smmspec, sequences = seq5000), -2 * as.numeric(ll) + 2 * get.Kpar(smmspec))
   expect_error(logLik(smmspec), "must be given")
 })
 
@@ -38,7 +38,7 @@ test_that("logLik, AIC and BIC work for Markov models", {
   sq <- simulate(mk, nsim = c(1000, 2000), seed = 1)
   em <- suppressMessages(fitmm(sequences = sq, states = states, k = 1))
   expect_equal(logLik(em, sequences = sq), logLik(em))
-  expect_equal(AIC(em), -2 * logLik(em) + 2 * get.Kpar(em))
+  expect_equal(AIC(em), -2 * as.numeric(logLik(em)) + 2 * get.Kpar(em))
   expect_true(is.finite(BIC(mk, sequences = sq)))
 })
 
@@ -121,4 +121,116 @@ test_that("the counts are vectors, also when the package is loaded with load_all
   p <- get.processes(list(c("a", "b", "b", "a", "a")))
   expect_null(dim(p$counting$Ni))
   expect_null(dim(p$counting$Nk))
+})
+
+
+test_that("log-likelihood of a non-parametric model censored at the end", {
+  state <- cut(rouenRain$rr, breaks = c(-Inf, 1, 10, Inf), right = FALSE,
+               labels = c("D", "W", "H"))
+  summer <- format(rouenRain$date, "%m") %in% c("06", "07", "08")
+  seqs <- split(as.character(state[summer]), format(rouenRain$date[summer], "%Y"))
+  st <- c("D", "W", "H")
+  np <- suppressMessages(fitsmm(seqs, st, "fij", cens.end = TRUE))
+  ll <- logLik(np)
+  expect_true(is.finite(ll))
+  # equal to the maximum log-likelihood of the couple Markov chain (Z, U)
+  N <- get.Niuj(seqs)[st, , st]
+  Niu <- apply(N, c(1, 2), sum)
+  m <- N > 0
+  ll0 <- sum(N[m] * log((N / array(Niu, dim(N)))[m]))
+  ns <- table(factor(sapply(seqs, `[`, 1), levels = st))
+  mi <- ns > 0 & np$init > 0
+  expect_equal(as.numeric(ll), ll0 + sum(ns[mi] * log(np$init[mi])),
+               tolerance = 1e-8)
+  # constrained model: smaller log-likelihood, no NaN
+  np2 <- suppressMessages(fitsmm(seqs, st, "fi", cens.end = TRUE))
+  expect_false(is.nan(logLik(np2)))
+  expect_lt(logLik(np2), ll)
+})
+
+
+test_that("data set rouenRain", {
+  expect_equal(dim(rouenRain), c(10958L, 2L))
+  expect_false(anyNA(rouenRain$rr))
+})
+
+
+# New in smmR 1.0.7 -----------------------------------------------------------
+
+test_that("logLik returns an object of class logLik (df, nobs), used by AIC and BIC", {
+  ll <- logLik(est)
+  expect_s3_class(ll, "logLik")
+  expect_equal(attr(ll, "df"), get.Kpar(est))
+  expect_equal(attr(ll, "nobs"), sum(lengths(seq5000)))
+  expect_equal(nobs(est), sum(lengths(seq5000)))
+  expect_equal(stats::AIC(ll), AIC(est))
+  expect_equal(stats::BIC(ll), BIC(est))
+  expect_s3_class(logLik(smmspec, sequences = seq5000), "logLik")
+})
+
+
+test_that("vcov: closed forms for the transition probabilities and the Poisson parameter", {
+  V <- vcov(est)
+  co <- coef(est)
+  expect_equal(rownames(V), names(co))
+  N <- get.processes(seq5000)$counting
+  Ni <- N$Ni
+  names(Ni) <- states
+  # multinomial rows
+  expect_equal(V["p(a,c)", "p(a,c)"], unname(co["p(a,c)"] * (1 - co["p(a,c)"]) / Ni["a"]),
+               tolerance = 1e-4)
+  expect_equal(V["p(a,c)", "p(a,g)"], unname(-co["p(a,c)"] * co["p(a,g)"] / Ni["a"]),
+               tolerance = 1e-4)
+  expect_equal(V["p(a,c)", "p(c,a)"], 0, tolerance = 1e-8)
+  # shifted Poisson: var(lambda) = lambda / (number of sojourn times)
+  expect_equal(V["lambda", "lambda"], unname(co["lambda"] / sum(Ni)), tolerance = 1e-4)
+})
+
+
+test_that("vcov of a Markov chain and of a censored parametric model", {
+  mk <- mm(states = c("a", "b"), init = c(0.5, 0.5), k = 1,
+           ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), 2, byrow = TRUE))
+  sq <- simulate(mk, nsim = 2000, seed = 1)
+  em <- suppressMessages(fitmm(sq, c("a", "b"), k = 1))
+  V <- vcov(em)
+  Ni <- table(factor(head(sq[[1]], -1), levels = c("a", "b")))
+  expect_equal(V["p(a,b)", "p(a,b)"], unname(em$ptrans[1, 2] * em$ptrans[1, 1] / Ni["a"]))
+  pij3 <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), 3, byrow = TRUE)
+  x <- smmparametric(c("a", "b", "c"), rep(1/3, 3), pij3, "fi",
+                     c("geom", "pois", "dweibull"), matrix(c(0.3, 2, 0.6, NA, NA, 0.8), 3),
+                     cens.beg = TRUE, cens.end = TRUE)
+  sx <- simulate(x, nsim = rep(200, 20), seed = 2)
+  ex <- suppressMessages(fitsmm(sx, c("a", "b", "c"), "fi", c("geom", "pois", "dweibull"),
+                                cens.beg = TRUE, cens.end = TRUE))
+  se <- sqrt(diag(vcov(ex)))
+  expect_true(all(is.finite(se)))
+  expect_true(all(se < 0.2))
+  expect_error(vcov(suppressMessages(fitsmm(seq5000, states, "f"))), "parametric models only")
+})
+
+
+test_that("print and summary", {
+  expect_output(print(smmspec), "Specified parametric semi-Markov model")
+  expect_output(print(est), "log-likelihood")
+  s <- summary(est)
+  expect_s3_class(s, "summary.smmfit")
+  expect_equal(colnames(s$coefficients), c("Estimate", "Std. Error"))
+  expect_output(print(s), "Std. Error")
+})
+
+
+test_that("sequences given as factors", {
+  f <- lapply(seq5000, factor)
+  ef <- suppressMessages(fitsmm(f, states, type.sojourn = "f", distr = "pois"))
+  expect_equal(coef(ef), coef(est))
+  expect_equal(logLik(est, sequences = f), logLik(est))
+})
+
+
+test_that("the initial distribution must sum to one", {
+  expect_error(smmparametric(states = states, init = rep(1/2, 4), ptrans = pij,
+                             type.sojourn = "f", distr = "pois", param = c(2, NA)),
+               "sum")
+  expect_error(mm(states = c("a", "b"), init = c(0.7, 0.7), k = 1,
+                  ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), 2, byrow = TRUE)), "sum")
 })

@@ -228,6 +228,8 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   # Checking parameters sequences and states
   #############################
   
+  sequences <- .asSequences(sequences) # factors -> character vectors
+
   if (!(is.list(sequences) && all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
     stop("The parameter 'sequences' should be a list of vectors")
   }
@@ -258,7 +260,7 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
     
     if (type.sojourn == "fij") {
       
-      if (!(is.matrix(distr) & dim(distr)[1] == s & dim(distr)[2] == s)) {
+      if (!(is.matrix(distr) && dim(distr)[1] == s && dim(distr)[2] == s)) {
         stop("'distr' must be a matrix of dimension (s, s) since 'type.sojourn == \"fij\"'")
       }
       
@@ -268,9 +270,9 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
       
     }
     
-    if (type.sojourn == "fi" | type.sojourn == "fj") {
+    if (type.sojourn == "fi" || type.sojourn == "fj") {
       
-      if (!(is.vector(distr) & length(distr) == s)) {
+      if (!(is.vector(distr) && length(distr) == s)) {
         stop("'distr' must be a vector of length s since 'type.sojourn == \"fi\"' or 'type.sojourn == \"fj\"'")
       }
       
@@ -282,7 +284,7 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
     
     if (type.sojourn == "f") {
       
-      if (!(is.vector(distr) & length(distr) == 1)) {
+      if (!(is.vector(distr) && length(distr) == 1)) {
         stop("'distr' must be one distribution since 'type.sojourn == \"f\"'")
       }
       

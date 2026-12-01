@@ -59,7 +59,7 @@ convolution <- function(f, g) {
   # Checking parameter f
   #############################
   
-  if (!(is.numeric(f) & !anyNA(f) & is.vector(f))) {
+  if (!(is.numeric(f) && !anyNA(f) && is.vector(f))) {
     stop("'f' is not a numeric vector")
   }
   
@@ -67,7 +67,7 @@ convolution <- function(f, g) {
   # Checking parameter g
   #############################
   
-  if (!(is.numeric(g) & !anyNA(g) & is.vector(g))) {
+  if (!(is.numeric(g) && !anyNA(g) && is.vector(g))) {
     stop("'g' is not a numeric vector")
   }
   

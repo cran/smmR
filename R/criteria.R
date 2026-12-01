@@ -19,6 +19,13 @@
 #'   where \eqn{K} is the number of parameters of the model (see [get.Kpar])
 #'   and \eqn{n} the total length of the sequences.
 #'
+#'   For a non-parametric model censored at the end (`cens.end = TRUE`), the
+#'   log-likelihood is the one of the Markov chain (state, backward recurrence
+#'   time) (Barbu and Limnios, 2008, Proposition 6.1, p. 137). It is `-Inf` if
+#'   the model gives a probability 0 to an observed sojourn time, for instance
+#'   when the last, censored, sojourn time of a sequence is longer than all the
+#'   complete sojourn times used to estimate the model.
+#'
 #' @param object An object of S3 class `mm`, `mmfit`, `smm`
 #'   ([smmparametric] or [smmnonparametric]) or `smmfit`.
 #' @param ... The argument `sequences`: a list of vectors representing the

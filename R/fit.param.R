@@ -30,7 +30,7 @@
       
       for (i in 1:s) {
         for (j in 1:s) {
-          if (i != j & !is.na(distr[i, j])) {
+          if (i != j && !is.na(distr[i, j])) {
             if (distr[i, j] == "dweibull") {
               param[i, j, ] <- .fit.param.fij.dweibull(counting, i, j, kmax, cens.beg)
             } else if (distr[i, j] == "geom") {
@@ -147,7 +147,7 @@
     )
   
   # Initial distribution
-  if (is.vector(init.estim) & length(init.estim) == 1) {
+  if (is.vector(init.estim) && length(init.estim) == 1) {
     if (init.estim == "mle") {
       estimate$init <- counting$Nstarti / sum(counting$Nstarti)
     } else if (init.estim == "limit") {
@@ -162,15 +162,15 @@
            'init.estim' can also be a vector of length s for custom initial distribution")
     }
   } else {
-    if (!(is.numeric(init.estim) & !anyNA(init.estim) & is.vector(init.estim) & length(init.estim) == s)) {
+    if (!(is.numeric(init.estim) && !anyNA(init.estim) && is.vector(init.estim) && length(init.estim) == s)) {
       stop("'init.estim' is not a numeric vector of length s")
     }
     
-    if (!(all(init.estim >= 0) & all(init.estim <= 1))) {
+    if (!(all(init.estim >= 0) && all(init.estim <= 1))) {
       stop("Probabilities in 'init.estim' must be between [0, 1]")
     }
     
-    if (!((sum(init.estim) >= 1 - sqrt(.Machine$double.eps)) | (sum(init.estim) <= 1 + sqrt(.Machine$double.eps)))) {
+    if (!((sum(init.estim) >= 1 - sqrt(.Machine$double.eps)) && (sum(init.estim) <= 1 + sqrt(.Machine$double.eps)))) {
       stop("The sum of 'init.estim' is not equal to one")
     }
     

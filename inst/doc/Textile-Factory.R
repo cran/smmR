@@ -51,7 +51,7 @@ factory <- smmparametric(states = states, init = alpha, ptrans = p,
 
 ## -----------------------------------------------------------------------------
 M <- 10000
-seq <- simulate(object = factory, nsim = M)
+seq <- simulate(object = factory, nsim = M, seed = 1)
 
 ## -----------------------------------------------------------------------------
 estimate <- fitsmm(sequences = seq, states = states, type.sojourn = "fij")

@@ -32,7 +32,7 @@
   )
   theta0 <- mle$par
   
-  if (!cens.beg & cens.end) {# Censoring at the end
+  if (!cens.beg && cens.end) {# Censoring at the end
     
     logLik <- function(par) {
       
@@ -58,7 +58,7 @@
     )
     theta <- mle$par
     
-  } else if (cens.beg & !cens.end) {# Censoring at the beginning
+  } else if (cens.beg && !cens.end) {# Censoring at the beginning
     
     logLik <- function(par) {
       
@@ -84,7 +84,7 @@
     )
     theta <- mle$par
     
-  } else if (cens.beg & cens.end) {# Censoring at the beginning and at the end
+  } else if (cens.beg && cens.end) {# Censoring at the beginning and at the end
     
     logLik <- function(par) {
       

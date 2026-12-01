@@ -41,7 +41,7 @@ processesSemiMarkov <- function(sequences, states, verbose = TRUE) {
     statesi <- .row(c(s, s))[-indexdiag][which(Nij == 0)]
     statesj <- .col(c(s, s))[-indexdiag][which(Nij == 0)]
     
-    if ((length(statesi) != 0) | (length(statesj) != 0)) {
+    if ((length(statesi) != 0) || (length(statesj) != 0)) {
       message(
         "Some transitions from state i to state j are not observed: ",
         paste0(sapply(1:length(statesi), function(x)

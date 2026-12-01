@@ -133,7 +133,7 @@ get.qy <- function(x, k, upstates = x$states) {
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -141,7 +141,7 @@ get.qy <- function(x, k, upstates = x$states) {
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   
@@ -294,7 +294,7 @@ get.P <- function(x, k, states = x$states, var = FALSE, klim = 10000) {
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -302,7 +302,7 @@ get.P <- function(x, k, states = x$states, var = FALSE, klim = 10000) {
   # Checking parameters states
   #############################
   
-  if (!(is.vector(states) & (length(unique(states)) == length(states)))) {
+  if (!(is.vector(states) && (length(unique(states)) == length(states)))) {
     stop("The subset of state space 'states' is not a vector of unique elements")
   }
   
@@ -323,7 +323,7 @@ get.P <- function(x, k, states = x$states, var = FALSE, klim = 10000) {
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }
@@ -430,7 +430,7 @@ get.Py <- function(x, k, upstates = x$states) {
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -438,7 +438,7 @@ get.Py <- function(x, k, upstates = x$states) {
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   
@@ -460,7 +460,7 @@ meanSojournTimes.smm <- function(x, states = x$states, klim = 10000) {
   # Checking parameters states
   #############################
   
-  if (!(is.vector(states) & (length(unique(states)) == length(states)))) {
+  if (!(is.vector(states) && (length(unique(states)) == length(states)))) {
     stop("The subset of state space 'states' is not a vector of unique elements")
   }
   
@@ -507,7 +507,7 @@ reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -515,7 +515,7 @@ reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   
@@ -536,7 +536,7 @@ reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }
@@ -597,7 +597,7 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -605,7 +605,7 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   
@@ -626,7 +626,7 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }
@@ -656,7 +656,7 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -664,7 +664,7 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   
@@ -685,7 +685,7 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }
@@ -822,7 +822,7 @@ mttf.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   
@@ -843,7 +843,7 @@ mttf.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }
@@ -887,7 +887,7 @@ mttr.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   # Checking parameters upstates
   #############################
   
-  if (!(is.vector(upstates) & (length(unique(upstates)) == length(upstates)))) {
+  if (!(is.vector(upstates) && (length(unique(upstates)) == length(upstates)))) {
     stop("The subset of state space 'upstates' is not a vector of unique elements")
   }
   

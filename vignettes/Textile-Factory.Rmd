@@ -33,7 +33,7 @@ library(DiscreteWeibull)
 
 # Context
 
-In order to illustrate the package SMM we introduce a practical example
+In order to illustrate the package smmR we introduce a practical example
 taken from **@BarbuLimnios2008**, where a semi-Markov modeling is
 appropriate. Let $\mathcal{F}$ be a textile factory. To avoid river
 pollution, the factory waste is treated in the unit $\mathcal{U}$ before
@@ -184,12 +184,12 @@ $M = 10,000$:
 
 ```{r}
 M <- 10000
-seq <- simulate(object = factory, nsim = M)
+seq <- simulate(object = factory, nsim = M, seed = 1)
 ```
 
 ## Estimation
 
-Thanks to the **SMM** package, we can estimate any semi-Markov model
+Thanks to the **smmR** package, we can estimate any semi-Markov model
 with one or several discrete sequences. In our case, we are going to
 introduce a **non-parametric estimation**:
 

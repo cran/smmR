@@ -1,3 +1,67 @@
+# smmR 1.0.7
+
+## New methods
+
+* `print()` methods for the specified and fitted models (classes `smm`,
+  `smmfit`, `mm`, `mmfit`): state space, initial distribution, transition
+  matrix, sojourn time distributions and, for a fitted model, the
+  log-likelihood and the number of sequences and of observations. The
+  components of a model are still obtained by `x$...` (or `str(unclass(x))`).
+
+* `summary()` methods for the fitted models (`smmfit`, `mmfit`): table of the
+  estimated coefficients with their standard errors, log-likelihood, AIC and
+  BIC.
+
+* `coef()`, `vcov()` and `nobs()` methods. `coef()` returns the transition
+  probabilities and the parameters of the sojourn time distributions;
+  `vcov()` returns the asymptotic variance-covariance matrix of the estimators:
+  multinomial for the transition probabilities of a Markov chain, inverse of
+  the observed Fisher information (numerical Hessian of the log-likelihood,
+  censored sojourn times included) for a parametric semi-Markov model. For a
+  non-parametric semi-Markov model, the asymptotic variances remain given by
+  `get.kernel(var = TRUE)` and the reliability functions.
+
+* `logLik()` now returns an object of class `"logLik"`, with the attributes
+  `df` (number of parameters, `get.Kpar()`) and `nobs` (total length of the
+  sequences), so that `stats::AIC()` and `stats::BIC()` also apply to it; the
+  methods `AIC()` and `BIC()` of the package are computed from it.
+  Use `as.numeric(logLik(x))` to get the value alone.
+
+## Other changes
+
+* The sequences can be given as factors (in a list), as well as character or
+  numeric vectors.
+
+* Checks of the arguments: the conditions use `&&` and `||`, so that the
+  dimensions of an argument are only checked when its type is correct. The
+  check that the initial distribution (`init`, `init.estim`) sums to one
+  always succeeded, as well as the check of the rows of `ptrans` in `mm()`;
+  they now give an error when the sum is not one.
+
+* The package is mirrored on GitHub (<https://github.com/nicolasv-dev/smmR>),
+  where issues can be reported: the field `BugReports` points to its issues
+  page, and `CONTRIBUTING.md` explains how to report a problem or propose a
+  change. The former mirror (`corentin-dev/smmR`, version 1.0.4) is no longer
+  updated.
+
+* New data set `rouenRain`: daily precipitation at the station Rouen-Boos
+  (Météo-France, Normandy, France) from 1995 to 2024, with an example on the
+  lengths of the summer dry spells.
+
+* `logLik()`, `AIC()` and `BIC()` of a non-parametric model censored at the end
+  (`cens.end = TRUE`): the log-likelihood was `NaN` (or only the contribution
+  of the initial distribution); it is now the log-likelihood of the couple
+  Markov chain (state, backward recurrence time), computed from the kernel of
+  the model. It is `-Inf` when the model gives a probability 0 to an observed
+  sojourn time: this happens for a fitted non-parametric model when the last
+  (censored) sojourn time of a sequence is longer than all the complete ones,
+  since the estimated sojourn time distributions are then normalized on the
+  complete sojourn times.
+
+* Vignette `Textile-Factory`: the package is called smmR (it was still called
+  SMM, the name of the previous package), and the simulated sequence is
+  reproducible (`seed = 1`).
+
 # smmR 1.0.6
 
 ## Breaking changes

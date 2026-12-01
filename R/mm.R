@@ -41,7 +41,7 @@ mm <- function(states, init, ptrans, k = 1) {
   
   s <- length(states)
   
-  if (!(is.vector(states) & (length(unique(states)) == s))) {
+  if (!(is.vector(states) && (length(unique(states)) == s))) {
     stop("The state space 'states' is not a vector of unique elements")
   }
   
@@ -49,15 +49,15 @@ mm <- function(states, init, ptrans, k = 1) {
   # Checking parameter init
   #############################
   
-  if (!(is.numeric(init) & !anyNA(init) & is.vector(init) & length(init) == s ^ k)) {
+  if (!(is.numeric(init) && !anyNA(init) && is.vector(init) && length(init) == s ^ k)) {
     stop("'init' is not a numeric vector of length s ^ k")
   }
   
-  if (!(all(init >= 0) & all(init <= 1))) {
+  if (!(all(init >= 0) && all(init <= 1))) {
     stop("Probabilities in 'init' must be between [0, 1]")
   }
   
-  if (!((sum(init) >= 1 - sqrt(.Machine$double.eps)) | (sum(init) <= 1 + sqrt(.Machine$double.eps)))) {
+  if (!((sum(init) >= 1 - sqrt(.Machine$double.eps)) && (sum(init) <= 1 + sqrt(.Machine$double.eps)))) {
     stop("The sum of 'init' is not equal to one")
   }
   
@@ -65,7 +65,7 @@ mm <- function(states, init, ptrans, k = 1) {
   # Checking parameter k
   #############################
   
-  if (!((k > 0) & ((k %% 1) == 0))) {
+  if (!((k > 0) && ((k %% 1) == 0))) {
     stop("'k' must be a strictly positive integer")
   }
   
@@ -73,19 +73,19 @@ mm <- function(states, init, ptrans, k = 1) {
   # Checking parameter ptrans
   #############################
   
-  if (!(is.numeric(ptrans) & !anyNA(ptrans) & is.matrix(ptrans))) {
+  if (!(is.numeric(ptrans) && !anyNA(ptrans) && is.matrix(ptrans))) {
     stop("'ptrans' is not a matrix with numeric values")
   }
   
-  if (!((dim(ptrans)[1] == s ^ k) & (dim(ptrans)[2] == s))) {
+  if (!((dim(ptrans)[1] == s ^ k) && (dim(ptrans)[2] == s))) {
     stop("The dimension of the matrix 'ptrans' must be equal to (s ^ k, s)")
   }
   
-  if (!(all(ptrans >= 0) & all(ptrans <= 1))) {
+  if (!(all(ptrans >= 0) && all(ptrans <= 1))) {
     stop("Probabilities in 'ptrans' must be between [0, 1]")
   }
   
-  if (!all((apply(ptrans, 1, sum) >= 1 - sqrt(.Machine$double.eps)) | (apply(ptrans, 1, sum) <= 1 + sqrt(.Machine$double.eps)))) {
+  if (!all((apply(ptrans, 1, sum) >= 1 - sqrt(.Machine$double.eps)) & (apply(ptrans, 1, sum) <= 1 + sqrt(.Machine$double.eps)))) {
     stop("'ptrans' is not a stochastic matrix (the sum of each row must be equal to one)")
   }
   
@@ -202,12 +202,10 @@ get.Kpar.mm <- function(x) {
 #' 
 AIC.mm <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  AIC <- -2 * logLik + 2 * kpar
+  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
   
   return(AIC)
   
@@ -229,16 +227,13 @@ AIC.mm <- function(object, ...) {
 #' 
 BIC.mm <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  n <- sum(sapply(sequences, length))
-  
-  BIC <- -2 * logLik + log(n) * kpar
+  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
   
   return(BIC)
+  
 }
 
 
@@ -268,7 +263,7 @@ logLik.mm <- function(object, ...) {
   processes <- processesMarkov(sequences = sequences, states = object$states, k = object$k, verbose = FALSE)
   logLik <- .logLik.mm(x = object, processes = processes)
   
-  return(logLik)
+  return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   
 }
 

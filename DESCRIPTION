@@ -1,8 +1,8 @@
 Type: Package
 Package: smmR
 Title: Simulation, Estimation and Reliability of Semi-Markov Models
-Version: 1.0.6
-Date: 2026-11-28
+Version: 1.0.7
+Date: 2026-12-01
 Authors@R: c(person("Vlad Stefan", "Barbu", role = c("aut"),
     comment = c(ORCID = "0000-0002-0840-016X")),
     person("Florian", "Lecocq", role = c("aut")),
@@ -28,17 +28,21 @@ Description: Performs parametric and non-parametric estimation and simulation
     Estimation and simulation of discrete-time k-th order Markov chains are 
     also considered.
 URL: https://plmlab.math.cnrs.fr/lmrs/statistique/smmR,
+        https://github.com/nicolasv-dev/smmR,
         https://lmrs.pages.math.cnrs.fr/statistique/smmR
+BugReports: https://github.com/nicolasv-dev/smmR/issues
 License: GPL-3
 Imports: DiscreteWeibull, Rcpp, seqinr, utils
 Suggests: knitr, rmarkdown, testthat (>= 3.0.0), roxytest
 LinkingTo: Rcpp, RcppArmadillo
 VignetteBuilder: knitr
 Encoding: UTF-8
+LazyData: true
+Depends: R (>= 2.10)
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0
 NeedsCompilation: yes
-Packaged: 2026-11-27 23:38:49 UTC; nvergne
+Packaged: 2026-12-01 23:15:04 UTC; nvergne
 Author: Vlad Stefan Barbu [aut] (ORCID:
     <https://orcid.org/0000-0002-0840-016X>),
   Florian Lecocq [aut],
@@ -47,4 +51,4 @@ Author: Vlad Stefan Barbu [aut] (ORCID:
     <https://orcid.org/0000-0001-5757-074X>)
 Maintainer: Nicolas Vergne <nicolas.vergne@univ-rouen.fr>
 Repository: CRAN
-Date/Publication: 2026-11-28 00:20:02 UTC
+Date/Publication: 2026-12-01 23:40:02 UTC

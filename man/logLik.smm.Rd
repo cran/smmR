@@ -69,6 +69,13 @@ estimation, is returned. The information criteria are
 \deqn{AIC = -2 \log \mathcal{L} + 2 K, \qquad BIC = -2 \log \mathcal{L} + \log(n)\, K,}{AIC = -2 log L + 2 K,  BIC = -2 log L + log(n) K,}
 where \eqn{K} is the number of parameters of the model (see \link{get.Kpar})
 and \eqn{n} the total length of the sequences.
+
+For a non-parametric model censored at the end (\code{cens.end = TRUE}), the
+log-likelihood is the one of the Markov chain (state, backward recurrence
+time) (Barbu and Limnios, 2008, Proposition 6.1, p. 137). It is \code{-Inf} if
+the model gives a probability 0 to an observed sojourn time, for instance
+when the last, censored, sojourn time of a sequence is longer than all the
+complete sojourn times used to estimate the model.
 }
 \examples{
 states <- c("a", "c", "g", "t")

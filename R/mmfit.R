@@ -59,12 +59,10 @@ is.mmfit <- function(x) {
 #' 
 AIC.mmfit <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  AIC <- -2 * logLik + 2 * kpar
+  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
   
   return(AIC)
   
@@ -86,18 +84,10 @@ AIC.mmfit <- function(object, ...) {
 #' 
 BIC.mmfit <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  if (is.null(sequences)) {
-    n <- object$M
-  } else {
-    n <- sum(sapply(sequences, length))  
-  }
-  
-  BIC <- -2 * logLik + log(n) * kpar
+  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
   
   return(BIC)
   
@@ -129,7 +119,7 @@ logLik.mmfit <- function(object, ...) {
     
   } else {# Return the value of the log-likelihood
     
-    return(object$logLik)
+    return(.asLogLik(object$logLik, object, nobs = object$M))
     
   }
   

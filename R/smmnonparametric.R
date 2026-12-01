@@ -119,7 +119,7 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   
   s <- length(states)
   
-  if (!(is.vector(states) & (length(unique(states)) == s))) {
+  if (!(is.vector(states) && (length(unique(states)) == s))) {
     stop("The state space 'states' is not a vector of unique elements")
   }
   
@@ -127,15 +127,15 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   # Checking parameter init
   #############################
   
-  if (!(is.numeric(init) & !anyNA(init) & is.vector(init) & length(init) == s)) {
+  if (!(is.numeric(init) && !anyNA(init) && is.vector(init) && length(init) == s)) {
     stop("'init' is not a numeric vector of length s")
   }
   
-  if (!(all(init >= 0) & all(init <= 1))) {
+  if (!(all(init >= 0) && all(init <= 1))) {
     stop("Probabilities in 'init' must be between [0, 1]")
   }
   
-  if (!((sum(init) >= 1 - sqrt(.Machine$double.eps)) & (sum(init) <= 1 + sqrt(.Machine$double.eps)))) {
+  if (!((sum(init) >= 1 - sqrt(.Machine$double.eps)) && (sum(init) <= 1 + sqrt(.Machine$double.eps)))) {
     stop("The sum of 'init' is not equal to one")
   }
   
@@ -143,15 +143,15 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   # Checking parameter ptrans
   #############################
   
-  if (!(is.numeric(ptrans) & !anyNA(ptrans) & is.matrix(ptrans))) {
+  if (!(is.numeric(ptrans) && !anyNA(ptrans) && is.matrix(ptrans))) {
     stop("'ptrans' is not a matrix with numeric values")
   }
   
-  if (!((dim(ptrans)[1] == s) & (dim(ptrans)[2] == s))) {
+  if (!((dim(ptrans)[1] == s) && (dim(ptrans)[2] == s))) {
     stop("The dimension of the matrix 'ptrans' must be equal to (s, s)")
   }
   
-  if (!(all(ptrans >= 0) & all(ptrans <= 1))) {
+  if (!(all(ptrans >= 0) && all(ptrans <= 1))) {
     stop("Probabilities in 'ptrans' must be between [0, 1]")
   }
   
@@ -179,25 +179,27 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   
   if (type.sojourn == "fij") {
     
-    if (!(is.numeric(distr) & is.array(distr) & !is.matrix(distr) & dim(distr)[1] == s & dim(distr)[2] == s)) {
+    if (!(is.numeric(distr) && is.array(distr) && !is.matrix(distr) && dim(distr)[1] == s && dim(distr)[2] == s)) {
       stop("'distr' must be a numeric array of dimension (s, s, kmax) since 'type.sojourn == \"fij\"'")
     }
     
     temp <- apply(distr, c(1, 2), sum)
     indexdiag <- seq(1, s * s, by = s + 1)
     
-    checkTemp <- ((temp[-indexdiag] >= 0) | (temp[-indexdiag] <= sqrt(.Machine$double.eps))) & 
-      ((temp[-indexdiag] >= 1 - sqrt(.Machine$double.eps)) | (temp[-indexdiag] <= 1 + sqrt(.Machine$double.eps)))
+    # each f_ij (i != j) sums to 1, or to 0 for a transition i -> j which is
+    # not possible (p_ij = 0) or not observed
+    checkTemp <- (abs(temp[-indexdiag] - 1) <= sqrt(.Machine$double.eps)) | 
+      (abs(temp[-indexdiag]) <= sqrt(.Machine$double.eps))
     
-    if (!all(diag(temp) == 0, checkTemp)) {
+    if (!all(diag(temp) == 0, checkTemp, distr >= 0)) {
       stop("'distr' is not a stochastic matrix")
     }
     
   }
   
-  if (type.sojourn == "fi" | type.sojourn == "fj") {
+  if (type.sojourn == "fi" || type.sojourn == "fj") {
     
-    if (!(is.numeric(distr) & is.matrix(distr) & dim(distr)[1] == s)) {
+    if (!(is.numeric(distr) && is.matrix(distr) && dim(distr)[1] == s)) {
       stop("'distr' must be a numeric matrix of dimension (s, kmax) since 'type.sojourn == \"fi\"' or 'type.sojourn == \"fj\"'")
     }
     
@@ -209,11 +211,11 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   
   if (type.sojourn == "f") {
     
-    if (!(is.numeric(distr) & is.vector(distr))) {
+    if (!(is.numeric(distr) && is.vector(distr))) {
       stop("'distr' must be a numeric vector of length kmax since 'type.sojourn == \"f\"'")  
     }
     
-    if (!((sum(distr) >= 1 - sqrt(.Machine$double.eps)) & (sum(distr) <= 1 + sqrt(.Machine$double.eps)))) {
+    if (!((sum(distr) >= 1 - sqrt(.Machine$double.eps)) && (sum(distr) <= 1 + sqrt(.Machine$double.eps)))) {
       stop("'distr' is not a stochastic matrix")
     }
     
@@ -228,7 +230,7 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   # Checking parameter cens.beg and cens.end
   #############################
   
-  if (!(is.logical(cens.beg) & is.logical(cens.end))) {
+  if (!(is.logical(cens.beg) && is.logical(cens.end))) {
     stop("'cens.beg' and 'cens.end' must be TRUE or FALSE")
   }
   
@@ -245,7 +247,7 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
   row.names(ptrans) <- colnames(ptrans)
   names(init) <- colnames(ptrans)
   
-  if (is.array(distr) & !(is.matrix(distr))) {
+  if (is.array(distr) && !(is.matrix(distr))) {
     dimnames(distr) <- rep(list(colnames(ptrans)), 2)
   } else if (is.matrix(distr)) {
     row.names(distr) <- colnames(ptrans)
@@ -315,7 +317,7 @@ is.smmnonparametric <- function(x) {
   if (x$type.sojourn == "fij") {
     f <- array(data = 0, dim = c(s, s, k))
     f[, , 1:end] <- x$distr[, , 1:end]
-  } else if (x$type.sojourn == "fi" | x$type.sojourn == "fj") {
+  } else if (x$type.sojourn == "fi" || x$type.sojourn == "fj") {
     f <- matrix(data = 0, nrow = s, ncol = k)
     f[, 1:end] <- x$distr[, 1:end]
   } else if (x$type.sojourn == "f") {
@@ -340,7 +342,7 @@ get.f.smmnonparametric <- function(x, k) {
     stop("'k' must be a strictly positive integer")
   }
   
-  if ((!((k > 0) & ((k %% 1) == 0)))) {
+  if ((!((k > 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a strictly positive integer")
   }
   
@@ -450,40 +452,37 @@ get.Kpar.smmnonparametric <- function(x) {
       
     }
     
-  } else {# Censoring
+  } else {# Censoring at the end: likelihood of the couple Markov chain (Z, U)
+    # (Barbu and Limnios, 2008, Proposition 6.1, p. 137): from (i, u), the
+    # chain jumps to (j, 0) with probability q_ij(u + 1) / Hbar_i(u) or stays
+    # in i, going to (i, u + 1), with probability Hbar_i(u + 1) / Hbar_i(u)
     
     s <- processes$s
-    Y <- processes$Y
-    U <- processes$U
     
-    # Computation of Niujv (couple Markov chain (Y, U))
-    Y <- lapply(Y, function(x) x - 1)
-    Niujv <- getCountingNiuj(Y, U, s, kmax)
-    Niu <- apply(Niujv, c(1, 2), sum)
+    # Counts N_iuj of the transitions of (Z, U), u = 0, ..., kmax - 1
+    Ym <- lapply(processes$Ym, function(y) y - 1)
+    Niuj <- getCountingNiuj(Ym, processes$Um, s, kmax)
     
-    phat <- Niujv / array(Niu, c(s, kmax, s))
-    phat[is.na(phat)] <- 0
+    # Kernel of the model and survival functions of the sojourn times
+    q <- get.kernel(x = x, k = kmax) # q[i, j, u + 1] = q_ij(u)
+    hik <- apply(q, c(1, 3), sum)
+    Hbar <- 1 - t(apply(hik, 1, cumsum)) # Hbar[i, u + 1] = P(X > u | J = i)
     
-    piujv <-
-      apply(
-        X = phat,
-        MARGIN = c(1, 2, 3),
-        FUN = function(x)
-          ifelse(length(x[x != 0]) > 0, x[x != 0], 0)
-      )
+    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti]))
     
-    Niub <-
-      apply(
-        X = Niujv,
-        MARGIN = c(1, 2, 3),
-        FUN = function(x)
-          ifelse(length(x[x != 0]) > 0, x[x != 0], 0)
-      )
-    
-    maskNiub <- Niub != 0 & piujv != 0
-    
-    logLik <- sum(Nstarti * log(init)) +
-      sum(Niub[maskNiub] * log(piujv[maskNiub]))
+    for (u in 0:(kmax - 1)) {
+      for (i in 1:s) {
+        for (j in 1:s) {
+          n <- Niuj[i, u + 1, j]
+          if (n > 0) {
+            num <- if (i == j) Hbar[i, u + 2] else q[i, j, u + 2]
+            # A sojourn longer than possible under the model has probability 0
+            prob <- if (Hbar[i, u + 1] > 0) num / Hbar[i, u + 1] else 0
+            logLik <- logLik + n * log(max(prob, 0))
+          }
+        }
+      }
+    }
     
   }
   
@@ -507,12 +506,10 @@ get.Kpar.smmnonparametric <- function(x) {
 #' 
 AIC.smmnonparametric <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  AIC <- -2 * logLik + 2 * kpar
+  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
   
   return(AIC)
   
@@ -534,14 +531,10 @@ AIC.smmnonparametric <- function(object, ...) {
 #' 
 BIC.smmnonparametric <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  n <- sum(sapply(sequences, length))
-  
-  BIC <- -2 * logLik + log(n) * kpar
+  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
   
   return(BIC)
   
@@ -582,7 +575,7 @@ get.kernel.smmnonparametric <- function(x, k, var = FALSE, klim = 10000) {
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -602,14 +595,14 @@ get.kernel.smmnonparametric <- function(x, k, var = FALSE, klim = 10000) {
     stop("'klim' must be a positive integer")
   }
   
-  if ((!((klim >= 0) & ((klim %% 1) == 0)))) {
+  if ((!((klim >= 0) && ((klim %% 1) == 0)))) {
     stop("'klim' must be a positive integer")
   }
   
   
   q <- array(data = 0, dim = c(x$s, x$s, k + 1))
   
-  if (k <= x$kmax & k > 0) {
+  if (k <= x$kmax && k > 0) {
     end <- k
   } else {
     end <- x$kmax
@@ -673,7 +666,7 @@ logLik.smmnonparametric <- function(object, ...) {
   
   logLik <- .logLik.smmnonparametric(x = object, processes = processes)
   
-  return(logLik)
+  return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   
 }
 
@@ -722,7 +715,7 @@ plot.smmnonparametric <- function(x, i, j, klim = NULL, ...) {
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }

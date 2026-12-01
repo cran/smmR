@@ -109,6 +109,8 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
   # Checking parameters sequences and states
   #############################
   
+  sequences <- .asSequences(sequences) # factors -> character vectors
+
   if (!(is.list(sequences) && all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
     stop("The parameter 'sequences' should be a list of vectors")
   }
@@ -121,7 +123,7 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
   # Checking parameter k
   #############################
   
-  if (!((k > 0) & ((k %% 1) == 0))) {
+  if (!((k > 0) && ((k %% 1) == 0))) {
     stop("'k' must be a strictly positive integer")
   }
   
@@ -143,7 +145,7 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
   ptrans <- .normalizePtrans(ptrans)
   
   # Initial distribution
-  if (is.vector(init.estim) & length(init.estim) == 1) {
+  if (is.vector(init.estim) && length(init.estim) == 1) {
     if (init.estim == "mle") {
       init <- Nstarti / sum(Nstarti)
     } else if (init.estim == "stationary") {
@@ -166,15 +168,15 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
            'init.estim' can also be a vector of length s ^ k for custom initial distribution")
     }
   } else {
-    if (!(is.numeric(init.estim) & !anyNA(init.estim) & is.vector(init.estim) & length(init.estim) == s ^ k)) {
+    if (!(is.numeric(init.estim) && !anyNA(init.estim) && is.vector(init.estim) && length(init.estim) == s ^ k)) {
       stop("'init.estim' is not a numeric vector of length s ^ k")
     }
     
-    if (!(all(init.estim >= 0) & all(init.estim <= 1))) {
+    if (!(all(init.estim >= 0) && all(init.estim <= 1))) {
       stop("Probabilities in 'init.estim' must be between [0, 1]")
     }
     
-    if (!((sum(init.estim) >= 1 - sqrt(.Machine$double.eps)) | (sum(init.estim) <= 1 + sqrt(.Machine$double.eps)))) {
+    if (!((sum(init.estim) >= 1 - sqrt(.Machine$double.eps)) && (sum(init.estim) <= 1 + sqrt(.Machine$double.eps)))) {
       stop("The sum of 'init.estim' is not equal to one")
     }
     

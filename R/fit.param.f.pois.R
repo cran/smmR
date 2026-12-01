@@ -3,7 +3,7 @@
   # Estimation of the parameters of the distribution (No censoring case)
   theta0 <- sum(0:(kmax - 1) * counting$Nk) / sum(counting$Nk)
   
-  if (!cens.beg & cens.end) {# Censoring at the end
+  if (!cens.beg && cens.end) {# Censoring at the end
     
     logLik <- function(par) {
       
@@ -23,7 +23,7 @@
     mle <- optim(par = theta0, logLik, method = "Brent", lower = 0, upper = kmax - 1)
     theta <- mle$par
     
-  } else if (cens.beg & !cens.end) {# Censoring at the beginning
+  } else if (cens.beg && !cens.end) {# Censoring at the beginning
     
     logLik <- function(par) {
       
@@ -43,7 +43,7 @@
     mle <- optim(par = theta0, logLik, method = "Brent", lower = 0, upper = kmax - 1)
     theta <- mle$par
     
-  } else if (cens.beg & cens.end) {# Censoring at the beginning and at the end
+  } else if (cens.beg && cens.end) {# Censoring at the beginning and at the end
     
     logLik <- function(par) {
       

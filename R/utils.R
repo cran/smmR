@@ -8,7 +8,7 @@
     stop("NA values in 'q'")
   }
   
-  if (!(is.numeric(q) & is.array(q) & !is.matrix(q) & dim(q)[1] == dim(q)[2])) {
+  if (!(is.numeric(q) && is.array(q) && !is.matrix(q) && dim(q)[1] == dim(q)[2])) {
     stop("'q' must be a numeric array of dimension (s, s, kmax)")
   }
   
@@ -36,28 +36,28 @@
   
   if (distr == "unif") {
     
-    if (is.na(param[1]) | !(is.na(param[2]))) {
+    if (is.na(param[1]) || !(is.na(param[2]))) {
       out <- "For Uniform distributions, only the first parameter must be specified"
     }
     
-    if (!((param[1] > 0) & ((param[1] %% 1) == 0))) {
+    if (!((param[1] > 0) && ((param[1] %% 1) == 0))) {
       out <- "For Uniform distributions, the value of the parameter must be a positive integer"
     }
     
   } else if (distr == "geom") {
     
-    if (is.na(param[1]) | !(is.na(param[2]))) {
+    if (is.na(param[1]) || !(is.na(param[2]))) {
       out <- "For Geometric distributions, only the first parameter must be specified"
     }
     
-    if (param[1] <= 0 | param[1] >= 1) {
+    if (param[1] <= 0 || param[1] >= 1) {
       out <- "For Geometric distributions, the value of the parameter must be 
            between ]0, 1[ (the parameter is the probability of success)"
     }
     
   } else if (distr == "pois") {
     
-    if (is.na(param[1]) | !(is.na(param[2]))) {
+    if (is.na(param[1]) || !(is.na(param[2]))) {
       out <- "For Poisson distributions, only the first parameter must be specified"
     }
     
@@ -71,7 +71,7 @@
       out <- "For Discrete Weibull distributions, two parameters must be specified"
     }
     
-    if (param[1] <= 0 | param[1] >= 1) {
+    if (param[1] <= 0 || param[1] >= 1) {
       out <- "For Discrete Weibull distributions, the value of the first parameter must be between ]0, 1["
     }
     
@@ -90,7 +90,7 @@
            positive number (parameter of overdispersion)"
     }
     
-    if (param[2] <= 0 | param[2] >= 1) {
+    if (param[2] <= 0 || param[2] >= 1) {
       out <- "For Negative Binomial distributions, the value of the second parameter must 
            be between ]0, 1[ (the parameter is the probability of success)"
     }
@@ -255,19 +255,29 @@
   }
   
   if (!is.null(names(args)) && "sequences" %in% names(args)) {
-    return(args[["sequences"]])
+    return(.asSequences(args[["sequences"]]))
   }
   
   if (is.null(names(args))) {
-    return(args[[1]])
+    return(.asSequences(args[[1]]))
   }
   
   unnamed <- which(names(args) == "")
   if (length(unnamed)) {
-    return(args[[unnamed[1]]])
+    return(.asSequences(args[[unnamed[1]]]))
   }
   
   return(NULL)
+}
+
+## __________________________________________________________
+## .asSequences: sequences given as factors are converted to character vectors
+## __________________________________________________________
+.asSequences <- function(sequences) {
+  if (is.list(sequences)) {
+    sequences <- lapply(sequences, function(x) if (is.factor(x)) as.character(x) else x)
+  }
+  sequences
 }
 
 ## __________________________________________________________

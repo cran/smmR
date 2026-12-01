@@ -81,6 +81,8 @@ get.processes <- function(sequences) {
   # Checking parameters sequences
   #############################
   
+  sequences <- .asSequences(sequences) # factors -> character vectors
+
   if (!(is.list(sequences) && all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
     stop("'sequences' should be a list of vectors")
   }

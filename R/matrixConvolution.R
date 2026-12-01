@@ -60,7 +60,7 @@ matrixConvolution <- function(a, b) {
   # Checking parameter a
   #############################
   
-  if (!(is.numeric(a) & !anyNA(a) & is.array(a) & !is.matrix(a) & (dim(a)[1] == dim(a)[2]))) {
+  if (!(is.numeric(a) && !anyNA(a) && is.array(a) && !is.matrix(a) && (dim(a)[1] == dim(a)[2]))) {
     stop("'a' must be a numeric array of dimension (s, s, k+1)")
   }
   
@@ -68,11 +68,11 @@ matrixConvolution <- function(a, b) {
   # Checking parameter b
   #############################
   
-  if (!(is.numeric(b) & !anyNA(b) & is.array(b) & !is.matrix(b) & (dim(b)[1] == dim(b)[2]))) {
+  if (!(is.numeric(b) && !anyNA(b) && is.array(b) && !is.matrix(b) && (dim(b)[1] == dim(b)[2]))) {
     stop("'b' must be a numeric array of dimension (s, s, k+1)")
   }
   
-  if (!((dim(a)[1] == dim(b)[1]) & (dim(a)[3] == dim(b)[3]))) {
+  if (!((dim(a)[1] == dim(b)[1]) && (dim(a)[3] == dim(b)[3]))) {
     stop("'a' and 'b' must have the same dimensions")
   }
   

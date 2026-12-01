@@ -163,7 +163,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   
   s <- length(states)
   
-  if (!(is.vector(states) & (length(unique(states)) == s))) {
+  if (!(is.vector(states) && (length(unique(states)) == s))) {
     stop("The state space 'states' is not a vector of unique elements")
   }
   
@@ -171,15 +171,15 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   # Checking parameter init
   #############################
   
-  if (!(is.numeric(init) & !anyNA(init) & is.vector(init) & length(init) == s)) {
+  if (!(is.numeric(init) && !anyNA(init) && is.vector(init) && length(init) == s)) {
     stop("'init' is not a numeric vector of length s")
   }
   
-  if (!(all(init >= 0) & all(init <= 1))) {
+  if (!(all(init >= 0) && all(init <= 1))) {
     stop("Probabilities in 'init' must be between [0, 1]")
   }
   
-  if (!((sum(init) >= 1 - sqrt(.Machine$double.eps)) & (sum(init) <= 1 + sqrt(.Machine$double.eps)))) {
+  if (!((sum(init) >= 1 - sqrt(.Machine$double.eps)) && (sum(init) <= 1 + sqrt(.Machine$double.eps)))) {
     stop("The sum of 'init' is not equal to one")
   }
   
@@ -187,15 +187,15 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   # Checking parameter ptrans
   #############################
   
-  if (!(is.numeric(ptrans) & !anyNA(ptrans) & is.matrix(ptrans))) {
+  if (!(is.numeric(ptrans) && !anyNA(ptrans) && is.matrix(ptrans))) {
     stop("'ptrans' is not a matrix with numeric values")
   }
   
-  if (!((dim(ptrans)[1] == s) & (dim(ptrans)[2] == s))) {
+  if (!((dim(ptrans)[1] == s) && (dim(ptrans)[2] == s))) {
     stop("The dimension of the matrix 'ptrans' must be equal to (s, s)")
   }
   
-  if (!(all(ptrans >= 0) & all(ptrans <= 1))) {
+  if (!(all(ptrans >= 0) && all(ptrans <= 1))) {
     stop("Probabilities in 'ptrans' must be between [0, 1]")
   }
   
@@ -229,7 +229,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   
   if (type.sojourn == "fij") {
     
-    if (!(is.matrix(distr) & dim(distr)[1] == s & dim(distr)[2] == s)) {
+    if (!(is.matrix(distr) && dim(distr)[1] == s && dim(distr)[2] == s)) {
       stop("'distr' must be a matrix of dimension (s, s) since 'type.sojourn == \"fij\"'")
     }
     
@@ -251,18 +251,18 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
       stop("All the diagonal elements of 'distr' must be equal to NA since transitions to the same state are not allowed")
     }
     
-    if (!(is.array(param) & !is.matrix(param) & dim(param)[1] == s & dim(param)[2] == s)) {
+    if (!(is.array(param) && !is.matrix(param) && dim(param)[1] == s && dim(param)[2] == s)) {
       stop("'param' must be an array of dimension (s, s, 2) since 'type.sojourn == \"fij\"'")
     }
     
-    if (!(all(is.na(diag(param[, , 1]))) & all(is.na(diag(param[, , 2]))))) {
+    if (!(all(is.na(diag(param[, , 1]))) && all(is.na(diag(param[, , 2]))))) {
       stop("All the diagonal elements of 'param' must be equal to NA since transitions to the same state are not allowed")
     }
     
     allChecking <- c()
     for (i in 1:s) {
       for (j in 1:s) {
-        if (i != j & !is.na(distr[i, j])) {
+        if (i != j && !is.na(distr[i, j])) {
           checking <- .checkParameters(distr[i, j], param[i, j, ])
           if (length(checking)) {
             allChecking <- c(allChecking, paste0("-Transition (i = \"", states[i], "\" to j = \"", states[j], "\"): ", checking))
@@ -277,9 +277,9 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
     
   }
   
-  if (type.sojourn == "fi" | type.sojourn == "fj") {
+  if (type.sojourn == "fi" || type.sojourn == "fj") {
     
-    if (!(is.vector(distr) & length(distr) == s)) {
+    if (!(is.vector(distr) && length(distr) == s)) {
       stop("'distr' must be a vector of length s since 'type.sojourn == \"fi\"' or 'type.sojourn == \"fj\"'")
     }
     
@@ -287,7 +287,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
       stop("'distr' cannot contain non specified distributions")
     }
     
-    if (!(is.matrix(param) & dim(param)[1] == s & dim(param)[2] == 2)) {
+    if (!(is.matrix(param) && dim(param)[1] == s && dim(param)[2] == 2)) {
       stop("'param' must be a matrix of dimension (s, 2) since 'type.sojourn == \"fi\"' or 'type.sojourn == \"fj\"'")
     }
     
@@ -307,7 +307,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   
   if (type.sojourn == "f") {
     
-    if (!(is.vector(distr) & length(distr) == 1)) {
+    if (!(is.vector(distr) && length(distr) == 1)) {
       stop("'distr' must be one distribution since 'type.sojourn == \"f\"'")
     }
     
@@ -315,7 +315,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
       stop("'distr' must be either ", paste(distrib.vec[-length(distrib.vec)], collapse = ", "))
     }
     
-    if (!(is.vector(param) & length(param) == 2)) {
+    if (!(is.vector(param) && length(param) == 2)) {
       stop("'param' must be a vector of length 2 since 'type.sojourn == \"f\"'")
     }
     
@@ -330,7 +330,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   # Checking parameter cens.beg and cens.end
   #############################
   
-  if (!(is.logical(cens.beg) & is.logical(cens.end))) {
+  if (!(is.logical(cens.beg) && is.logical(cens.end))) {
     stop("'cens.beg' and 'cens.end' must be TRUE or FALSE")
   }
   
@@ -551,7 +551,7 @@ get.f.smmparametric <- function(x, k) {
     stop("'k' must be a strictly positive integer")
   }
   
-  if ((!((k > 0) & ((k %% 1) == 0)))) {
+  if ((!((k > 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a strictly positive integer")
   }
   
@@ -654,7 +654,7 @@ get.Kpar.smmparametric <- function(x) {
       sum(Nij[maskNij] * log(pij[maskNij])) +
       sum(Nijk[maskNijk] * log(f[maskNijk]))
     
-    if (cens.beg | cens.end) {# Censoring
+    if (cens.beg || cens.end) {# Censoring
       
       # Contribution of the first right censored time to the log-likelihood
       Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
@@ -683,7 +683,7 @@ get.Kpar.smmparametric <- function(x) {
       sum(Nij[maskNij] * log(pij[maskNij])) +
       sum(Nik[maskNik] * log(f[maskNik]))
     
-    if (cens.beg | cens.end) {# Censoring
+    if (cens.beg || cens.end) {# Censoring
       
       # Contribution of the first and last right censored time to the log-likelihood
       Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
@@ -709,7 +709,7 @@ get.Kpar.smmparametric <- function(x) {
       sum(Nij[maskNij] * log(pij[maskNij])) +
       sum(Njk[maskNjk] * log(f[maskNjk]))
     
-    if (cens.beg | cens.end) {
+    if (cens.beg || cens.end) {
       
       # Contribution of the first right censored time to the log-likelihood
       Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
@@ -738,7 +738,7 @@ get.Kpar.smmparametric <- function(x) {
       sum(Nij[maskNij] * log(pij[maskNij])) +
       sum(Nk[maskNk] * log(f[maskNk]))
     
-    if (cens.beg | cens.end) {# Censoring
+    if (cens.beg || cens.end) {# Censoring
       
       # Contribution of the first and last right censored time to the log-likelihood
       Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
@@ -775,13 +775,11 @@ get.Kpar.smmparametric <- function(x) {
 #' @export
 #' 
 AIC.smmparametric <- function(object, ...) {
-
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
   
-  kpar <- .get.Kpar(object)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  AIC <- -2 * logLik + 2 * kpar
+  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
   
   return(AIC)
   
@@ -803,14 +801,10 @@ AIC.smmparametric <- function(object, ...) {
 #' 
 BIC.smmparametric <- function(object, ...) {
   
-  sequences <- .getSequences(...)
-  logLik <- logLik(object, sequences = sequences)
+  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
+  logLik <- logLik(object, ...)
   
-  kpar <- .get.Kpar(object)
-  
-  n <- sum(sapply(sequences, length))
-  
-  BIC <- -2 * logLik + log(n) * kpar
+  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
   
   return(BIC)
   
@@ -851,7 +845,7 @@ get.kernel.smmparametric <- function(x, k, var = FALSE, klim = 10000) {
     stop("'k' must be a positive integer")
   }
   
-  if ((!((k >= 0) & ((k %% 1) == 0)))) {
+  if ((!((k >= 0) && ((k %% 1) == 0)))) {
     stop("'k' must be a positive integer")
   }
   
@@ -871,7 +865,7 @@ get.kernel.smmparametric <- function(x, k, var = FALSE, klim = 10000) {
     stop("'klim' must be a positive integer")
   }
   
-  if ((!((klim >= 0) & ((klim %% 1) == 0)))) {
+  if ((!((klim >= 0) && ((klim %% 1) == 0)))) {
     stop("'klim' must be a positive integer")
   }
   
@@ -925,7 +919,7 @@ logLik.smmparametric <- function(object, ...) {
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
   logLik <- .logLik.smmparametric(x = object, processes = processes)
   
-  return(logLik)
+  return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   
 }
 
@@ -974,7 +968,7 @@ plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
   #############################
   
   if (!is.null(klim)) {
-    if (!((klim > 0) & ((klim %% 1) == 0))) {
+    if (!((klim > 0) && ((klim %% 1) == 0))) {
       stop("'klim' must be a strictly positive integer")
     }
   }
